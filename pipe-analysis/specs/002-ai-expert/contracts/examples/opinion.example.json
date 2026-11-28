@@ -1,0 +1,23 @@
+{
+  "status": "done",
+  "status_note": null,
+  "verdict": "disagree",
+  "suggested_status": "monitor",
+  "seen_class": "crack",
+  "findings": [
+    "A thin dark line runs along the right wall from the joint towards the camera.",
+    "The far end of the pipe is visible slightly left of the image centre, so this is a tunnel view.",
+    "No visible opening, spalling or water ingress around the line."
+  ],
+  "disagreement_reason": "The rules escalated only because the pipe centre was not found; the image itself shows a single narrow crack at about 3 o'clock.",
+  "human_checks": [
+    "Confirm the pipe centre on the frame (left of image centre).",
+    "Check on the next inspection whether the crack reaches the joint."
+  ],
+  "label": "AI second opinion — not a decision",
+  "model": "claude-sonnet-5-5",
+  "origin": "cached",
+  "selected_because": "escalate",
+  "case_file_key": "3f1c0d6e9a5b4c2f8e7d1a0b9c8d7e6f5a4b3c2d1e0f9a8b7c6d5e4f3a2b1c0d",
+  "raw_unparsed": null
+}

@@ -1,0 +1,178 @@
+# Live transcript (claude-sonnet-5-5, fake run B, 2026-11-28). Reference question 2, follow-up in the same conversation.
+POST /api/chat
+{"conversation_id": "c-04410a6e", "scope": "run", "message": "What if the repair threshold were 130°?"}
+
+event: tool_call
+data: {"id": "toolu_01PorMnazF7G592uvSgd5YZu", "name": "what_if", "input": {"overrides": [{"key": "rules.span_repair_deg", "value": 130}]}}
+
+event: tool_result
+data: {"id": "toolu_01PorMnazF7G592uvSgd5YZu", "name": "what_if", "summary": "1 change(s): D-002 urgent → plan_repair; pipe urgent → plan_repair", "ok": true}
+
+event: text
+data: {"delta": "With `span_repair_de"}
+
+event: text
+data: {"delta": "g` set"}
+
+event: text
+data: {"delta": " to 130°, two"}
+
+event: text
+data: {"delta": " stat"}
+
+event: text
+data: {"delta": "uses would change:\n\n- **"}
+
+event: text
+data: {"delta": "D-002** ("}
+
+event: text
+data: {"delta": "7.0 m, 3"}
+
+event: text
+data: {"delta": " o'clock) would dr"}
+
+event: text
+data: {"delta": "op from **urgent** to"}
+
+event: text
+data: {"delta": " **plan_repair**."}
+
+event: text
+data: {"delta": " Its 126° span would no"}
+
+event: text
+data: {"delta": " longer reach the rep"}
+
+event: text
+data: {"delta": "air threshold. It would only"}
+
+event: text
+data: {"delta": " me"}
+
+event: text
+data: {"delta": "et the l"}
+
+event: text
+data: {"delta": "ower monitor-"}
+
+event: text
+data: {"delta": "level chec"}
+
+event: text
+data: {"delta": "ks:"}
+
+event: text
+data: {"delta": " span"}
+
+event: text
+data: {"delta": " of"}
+
+event: text
+data: {"delta": " at"}
+
+event: text
+data: {"delta": " least 30°, and rel"}
+
+event: text
+data: {"delta": "ative width 0.021 against"}
+
+event: text
+data: {"delta": " a 0.01 thresh"}
+
+event: text
+data: {"delta": "old. The 25% growth"}
+
+event: text
+data: {"delta": " since"}
+
+event: text
+data: {"delta": " 2025 would still raise"}
+
+event: text
+data: {"delta": " it one level, to"}
+
+event: text
+data: {"delta": " plan repair.\n- **"}
+
+event: text
+data: {"delta": "The pipe status** would dr"}
+
+event: text
+data: {"delta": "op from **urgent** to"}
+
+event: text
+data: {"delta": " **plan_repair**."}
+
+event: text
+data: {"delta": "\n\nThe other three defects would"}
+
+event: text
+data: {"delta": " not change. This was a what-"}
+
+event: text
+data: {"delta": "if only, so"}
+
+event: text
+data: {"delta": " nothing was stored and"}
+
+event: text
+data: {"delta": " the official stat"}
+
+event: text
+data: {"delta": "uses are"}
+
+event: text
+data: {"delta": " unchanged."}
+
+event: text
+data: {"delta": " The"}
+
+event: text
+data: {"delta": " thresholds are the team's"}
+
+event: text
+data: {"delta": " own assumptions, not a"}
+
+event: text
+data: {"delta": " standard. Raising this"}
+
+event: text
+data: {"delta": " one"}
+
+event: text
+data: {"delta": " would"}
+
+event: text
+data: {"delta": " down"}
+
+event: text
+data: {"delta": "grade a cr"}
+
+event: text
+data: {"delta": "ack that has grown 25%"}
+
+event: text
+data: {"delta": " since 2025, so I"}
+
+event: text
+data: {"delta": "'"}
+
+event: text
+data: {"delta": "d have"}
+
+event: text
+data: {"delta": " an inspector conf"}
+
+event: text
+data: {"delta": "irm that"}
+
+event: text
+data: {"delta": " before rel"}
+
+event: text
+data: {"delta": "ying on it."}
+
+event: done
+data: {"conversation_id": "c-04410a6e", "cited_defects": ["D-002"], "tool_rounds": 1}
+

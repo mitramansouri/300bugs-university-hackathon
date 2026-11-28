@@ -310,3 +310,31 @@ One `/speckit-implement` call per round:
 3. `/speckit-implement Round 3` adds the real images and the polish.
 
 Commit after each round. If time runs out after Round 2, Scenario A alone is a complete pitch.
+
+---
+
+## Phase 4: Convergence
+
+Gaps found by `/speckit-converge` on 2026-11-28 that are not already covered by T023–T028.
+
+- [ ] T029 Split each decoded mask into connected regions (one Observation per region, ids `<ann>#<k>`, regions < `min_mask_px` dropped) in `pipe_analysis/masks.py` / `pipe_analysis/pipeline.py` so one combined mask per frame becomes separate cracks per FR-002 (missing)
+- [ ] T030 Add unit tests for quality flags (`tests/test_quality.py`: dark, blurred, missing image → unknown) and change detection (`tests/test_compare.py`: new / grown / unchanged / shrunk / not_found / not_verified_this_run on hand-built defects) per Constitution VII (partial)
+- [ ] T031 Document the `--coarse-masks` flag, `[rules] use_width_rules` / `use_branching_rules` and `[classes] crack_names` in `specs/001-defect-analysis/contracts/cli.md` and `contracts/README.md`, noting why they exist (hand-drawn Roboflow polygons, see `data/real/NOTES.md`) per plan: contracts (unrequested)
+- [ ] T032 Move the 0.05 m "whole pipe verified" cut-off in `pipe_analysis/summary.py` `coverage_text()` into `config/thresholds.toml` (reuse `[coverage] min_gap_m` or add a labelled key) per Constitution III / FR-015 (contradicts)
+- [ ] T033 Prefer `length_mm` over `span_deg` as the growth measure when both are available in `pipe_analysis/compare.py` `growth_measure()` per FR-019 (contradicts)
+- [ ] T034 Add a distance-source limitation (built from the run's `distance_source` values, e.g. "distances are synthetic") and drop the hard-coded "~20 labelled images" line in favour of a neutral dataset-size note in `pipe_analysis/io_output.py` per FR-023 (partial)
+- [ ] T035 Write `expected.json` (planted defects, statuses, change labels, unverified stretch) next to each fake run in `pipe_analysis/fake.py` and make `tests/test_demo.py` compare against it per FR-025 (partial)
+- [ ] T036 Make the escalate reason for tunnel frames without a centre read "pipe center uncertain (<detector note>)" in `pipe_analysis/rules.py` `_escalations()` per US1/AC4 (partial)
+
+Added after `/speckit-analyze` and `/code-review medium` (2026-11-28):
+
+- [ ] T037 CRITICAL: Write `specs/001-defect-analysis/contracts/coco.schema.json` (the schema part of T024; full error listing can stay in T024) per Constitution IV (missing)
+- [ ] T038 Implement the `escalate_contradictory` rule now (T025 pulled forward: clock disagreement > configured hours or span ratio > configured factor → escalate) per FR-016 / Constitution VI (missing)
+- [ ] T039 Write down in spec FR-020 and data-model.md `PipeSummary.status` that an urgent defect wins over > 20% unverified, with the unverified share in the reason (as `summary.py` does now); align T015's measure list with data-model.md `Change.measure` (`length_px` = report only, no bump); fix data-model.md Config groups (`[classes]`, no `[render]`); update spec Assumptions to the 593-frame Roboflow set per analyze I1/I2/F1/F2 (partial)
+- [ ] T040 Validate data-model.md `Run.diameter_mm` and `Run.pipe_length_m` (number > 0), `Run.frames` (≥ 1), `Frame.distance_m` (number, not bool, ≥ 0) and `Frame.distance_source` (enum) in `pipe_analysis/io_input.py`, with exit 2 per FR-003 (partial)
+- [ ] T041 Exit 2 with `<file>: <message>` instead of a traceback for a missing or invalid `--config` (FileNotFoundError, TOMLDecodeError), a COCO or previous file whose top level is not an object, and `MaskError`, in `pipe_analysis/config.py`, `io_input.py` and `cli.py` per contracts/cli.md (contradicts)
+- [ ] T042 Label tunnel defects without a distance "not compared (no distance)" instead of `new` in `pipe_analysis/compare.py` per FR-018 (contradicts)
+- [ ] T043 When the image size differs from COCO width/height, scale the detected `center_xy` into COCO coordinates before `geometry.measure` in `pipe_analysis/pipeline.py` per FR-009 (contradicts)
+- [ ] T044 Give each annotated PNG a unique name built from the full sanitised `frame_id` in `pipe_analysis/render.py` `render_annotated()` per FR-012 `annotated_image` (contradicts)
+- [ ] T045 Stop double-counting corner pixels in skeleton length: count a diagonal link only when neither shared orthogonal neighbour is set, in `pipe_analysis/geometry.py` `skeleton_stats()`, with a unit test on an L-shape and a diagonal line, per FR-011b / R9 (contradicts)
+- [ ] T046 Fix the review nits: warn on and ignore `--previous` in still-image mode (`pipeline.py`); with `use_width_rules = false`, write "small cracks" rather than "hairline" in the pipe-OK reason (`summary.py`); in the annotated footer, add "(+N more, see summary.txt)" when reasons are cut (`render.py`); align `contracts/cli.md` `demo` with the 2-scenario demo per contracts/cli.md (partial)

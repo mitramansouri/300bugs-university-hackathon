@@ -59,7 +59,7 @@
     }
   },
   "properties": {
-    "schema_version": { "const": "1.0" },
+    "schema_version": { "enum": ["1.0", "1.1"], "description": "1.1 (specs/002-ai-expert) adds only optional AI fields" },
     "generated_by": { "type": "string", "description": "e.g. pipe_analysis 0.1.0" },
     "mode": { "enum": ["still_images", "run"] },
     "run_label": { "type": ["string", "null"] },
@@ -96,6 +96,7 @@
           }
         },
         "change_counts": { "type": ["object", "null"], "additionalProperties": { "type": "integer" } },
+        "ai_summary": { "type": ["object", "null"], "description": "1.1 optional: AI counts, disagreements, provisional count, model (specs/002-ai-expert/data-model.md)" },
         "frames_total": { "type": "integer" },
         "frames_usable": { "type": "integer" }
       }
@@ -123,7 +124,12 @@
           "geometry": { "$ref": "#/$defs/geometry" },
           "model_score": { "$ref": "#/$defs/nullable_number" },
           "model_score_note": { "const": "raw model score, not a probability" },
-          "change": { "$ref": "#/$defs/change" }
+          "change": { "$ref": "#/$defs/change" },
+          "ai_opinion": { "description": "1.1 optional: AI second opinion — not a decision", "oneOf": [{ "type": "null" }, { "$ref": "../../002-ai-expert/contracts/ai-opinion.schema.json" }] },
+          "best_bbox_px": { "type": ["array", "null"], "items": { "type": "integer" }, "description": "1.1 optional: [x, y, w, h] of the mask on the best frame" },
+          "provisional": { "type": "boolean", "description": "1.1 optional: true only for AI-centre re-ratings" },
+          "position_source": { "enum": ["detected", "input", "ai_suggested"], "description": "1.1 optional" },
+          "original_reason": { "type": ["string", "null"], "description": "1.1 optional: escalate reason before AI-centre re-rating" }
         }
       }
     },
@@ -155,7 +161,10 @@
           "view": { "enum": ["tunnel", "close_up", "unknown"] },
           "view_source": { "enum": ["input", "detected"] },
           "center_xy": { "type": ["array", "null"], "items": { "type": "number" } },
-          "center_note": { "type": ["string", "null"] }
+          "center_note": { "type": ["string", "null"] },
+          "center_source": { "enum": ["detected", "input", "ai_suggested", null], "description": "1.1 optional" },
+          "ai_view": { "enum": ["tunnel", "close_up", "manhole", "other", "cannot_tell", null], "description": "1.1 optional" },
+          "ai_centre_note": { "type": ["string", "null"], "description": "1.1 optional" }
         }
       }
     },
@@ -164,7 +173,8 @@
       "properties": {
         "unrolled_png": { "type": ["string", "null"] },
         "summary_txt": { "type": "string" },
-        "annotated_dir": { "type": "string" }
+        "annotated_dir": { "type": "string" },
+        "images_dir": { "type": ["string", "null"], "description": "1.1 optional: folder of the original frames" }
       }
     },
     "limitations": { "type": "array", "items": { "type": "string" }, "minItems": 1 },

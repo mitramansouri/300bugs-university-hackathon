@@ -1,0 +1,38 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "ai-opinion.schema.json",
+  "title": "AI second opinion (defects.json 1.1, Defect.ai_opinion)",
+  "description": "AI second opinion - not a decision. Contains no probability or confidence field by design (Constitution II).",
+  "type": "object",
+  "required": ["status", "label", "model"],
+  "additionalProperties": false,
+  "properties": {
+    "status": {"enum": ["done", "not_requested", "unavailable", "skipped_limit", "no_image"]},
+    "status_note": {"type": ["string", "null"]},
+    "verdict": {"enum": ["agree", "disagree", "cannot_tell", null]},
+    "suggested_status": {"enum": ["ok", "monitor", "plan_repair", "urgent", "escalate", null]},
+    "seen_class": {"enum": ["crack", "joint", "root", "debris", "deposit", "other", null]},
+    "findings": {"type": "array", "items": {"type": "string"}, "maxItems": 6},
+    "disagreement_reason": {"type": ["string", "null"]},
+    "human_checks": {"type": "array", "items": {"type": "string"}},
+    "label": {"const": "AI second opinion — not a decision"},
+    "model": {"type": "string"},
+    "origin": {"enum": ["fresh", "cached", null]},
+    "selected_because": {"type": ["string", "null"]},
+    "case_file_key": {"type": ["string", "null"]},
+    "raw_unparsed": {"type": ["object", "null"]}
+  },
+  "allOf": [
+    {
+      "if": {"properties": {"status": {"const": "done"}}},
+      "then": {
+        "required": ["verdict", "seen_class", "findings", "human_checks"],
+        "properties": {"human_checks": {"minItems": 1}, "verdict": {"enum": ["agree", "disagree", "cannot_tell"]}}
+      }
+    },
+    {
+      "if": {"properties": {"verdict": {"const": "disagree"}}},
+      "then": {"required": ["disagreement_reason"], "properties": {"disagreement_reason": {"type": "string", "minLength": 1}}}
+    }
+  ]
+}

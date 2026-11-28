@@ -20,3 +20,6 @@ __pycache__/
 # Roboflow dataset downloads (CC BY 4.0, not ours to commit)
 /Annotation.v1i.coco/
 /Annotation.v1i.coco.zip
+
+# Secrets (API keys)
+.env

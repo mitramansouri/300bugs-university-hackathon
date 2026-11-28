@@ -27,6 +27,11 @@ REQUIRED: dict[str, set[str]] = {
     },
     "compare": {"unchanged_pct"},
     "classes": {"crack_names"},
+    "ai": {
+        "enabled", "model", "effort_opinion", "effort_chat", "borderline_band", "max_opinions_per_run",
+        "neighbour_frames", "image_max_px", "crop_margin", "timeout_s", "concurrency",
+        "chat_max_tool_rounds", "eval_max_frames", "eval_seed", "prompt_version",
+    },
 }
 
 

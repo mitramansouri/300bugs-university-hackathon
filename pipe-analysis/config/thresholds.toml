@@ -53,3 +53,21 @@ crack_names = ["crack", "cracks"]  # ASSUMPTION: COCO category names (case-insen
 
 [compare]
 unchanged_pct = 10        # ASSUMPTION: |growth| < 10% -> "unchanged" (R14)
+
+[ai]
+# AI layer (specs/002-ai-expert). Advisory only: rule statuses never change because of the AI.
+enabled = true                 # ASSUMPTION: master switch; false -> every opinion reads "not_requested" even with --ai
+model = "claude-sonnet-5-5"    # ASSUMPTION: team choice (research R1); "claude-opus-5-5" is the stronger, pricier option
+effort_opinion = "high"        # ASSUMPTION: opinion/centre requests need careful looking at images (R1)
+effort_chat = "medium"         # ASSUMPTION: chat with tools: faster first text, still multi-step (R1)
+borderline_band = 0.15         # ASSUMPTION: a measured value within ±15% of an active rule threshold is "borderline" (R6)
+max_opinions_per_run = 20      # ASSUMPTION: cost/time cap per run; the rest get "skipped_limit" (FR-012)
+neighbour_frames = 2           # ASSUMPTION: up to 2 extra observation frames per case file (R7)
+image_max_px = 1024            # ASSUMPTION: images are downscaled to <= 1024 px on the long side (R7)
+crop_margin = 0.3              # ASSUMPTION: crop = mask bbox + 30% margin on each side (R7)
+timeout_s = 90                 # ASSUMPTION: per-request timeout in seconds (R9)
+concurrency = 4                # ASSUMPTION: parallel opinion requests (plan Performance Goals)
+chat_max_tool_rounds = 8       # ASSUMPTION: chat stops after 8 tool rounds (R3)
+eval_max_frames = 150          # ASSUMPTION: frames/crops per evaluation (R8)
+eval_seed = 42                 # ASSUMPTION: fixed sampling seed for the evaluation (R8)
+prompt_version = "op-1"        # ASSUMPTION: bump when a prompt changes; part of the cache key (R5)

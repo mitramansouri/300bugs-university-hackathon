@@ -15,6 +15,7 @@ from matplotlib.patches import Patch, Rectangle  # noqa: E402
 
 from pipe_analysis import masks  # noqa: E402
 from pipe_analysis.models import ALL_STATUSES  # noqa: E402
+from pipe_analysis.summary import ai_line  # noqa: E402
 
 STATUS_COLORS = {
     "ok": "#2e9e44", "monitor": "#e6c200", "plan_repair": "#f28c28",
@@ -28,6 +29,17 @@ def _fmt_clock(c) -> str:
 
 
 # ---------------------------------------------------------------- summary.txt
+
+
+def ai_cell(op: dict | None) -> str:
+    """Short AI column text: 'agree', 'disagree -> monitor', 'cannot tell', 'unavailable', '—'."""
+    if not op or op.get("status") in (None, "not_requested"):
+        return "—"
+    if op["status"] != "done":
+        return op["status"].replace("_", " ")
+    if op["verdict"] == "disagree":
+        return f"disagree → {op.get('suggested_status') or 'other'}"
+    return op["verdict"].replace("_", " ")
 
 
 def write_summary_txt(result, path: str | Path) -> None:
@@ -46,17 +58,20 @@ def write_summary_txt(result, path: str | Path) -> None:
                   for u in s.unverified_stretches]
     if s.change_counts:
         lines.append("Changes: " + ", ".join(f"{k} {v}" for k, v in s.change_counts.items() if v))
-    lines += ["", f"{'id':6} {'metres':>7} {'clock':>6} {'span':>6} {'width':>6}  {'status':11} {'change':10} reason"]
+    if s.ai_summary:
+        lines.append(ai_line(s.ai_summary))
+    lines += ["", f"{'id':6} {'metres':>7} {'clock':>6} {'span':>6} {'width':>6}  {'status':11} {'change':10} "
+              f"{'AI':22} reason"]
     for d in result.defects:
         g = d.geometry
         m = "—" if d.distance_m is None else f"{d.distance_m:.2f}"
         span = "—" if g.span_deg is None else f"{g.span_deg:.0f}°"
         ch = (d.change.label or "—") if d.change else "—"
         lines.append(f"{d.defect_id:6} {m:>7} {_fmt_clock(g.clock):>6} {span:>6} {g.width_rel:>6.3f}  "
-                     f"{d.status.value:11} {ch:10} {d.reason}")
+                     f"{d.status.value:11} {ch:10} {ai_cell(d.ai_opinion):22} {d.reason}")
     for p in result.previous_only:
         lines.append(f"{p['previous_defect_id']:6} {p['distance_m']:>7.2f} {_fmt_clock(p['clock']):>6}"
-                     f" {'':>6} {'':>6}  {'(previous)':11} {p['label']:10} {p['text']}")
+                     f" {'':>6} {'':>6}  {'(previous)':11} {p['label']:10} {'':22} {p['text']}")
     if result.warnings:
         lines += ["", "Warnings:"] + [f"  - {w}" for w in result.warnings]
     Path(path).write_text("\n".join(lines) + "\n")

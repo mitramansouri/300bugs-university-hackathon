@@ -23,6 +23,7 @@ class Result:
     previous: dict | None = None
     warnings: list[str] = field(default_factory=list)
     previous_only: list[dict] = field(default_factory=list)
+    ai_limitations: list[str] = field(default_factory=list)  # 002 FR-004
 
 
 def observe_frame(frame: Frame, anns: list[dict], categories: dict[int, str], mode: Mode,
@@ -104,3 +105,35 @@ def analyze(coco_path, images_dir, run_path=None, previous_path=None, cfg: dict 
     summ = summary.build_summary(defects, inp.frames, inp.mode, pipe_id, cfg, diameter, cov, change_counts)
     return Result(inp.mode, pipe_id, inp.run_label, inp.run_meta, inp.frames, observations, defects,
                   summ, cfg, previous, warnings, previous_only)
+
+
+def ai_limitation(model: str, dataset: str) -> str:
+    return f"Frames and measurements were sent to an external AI service ({model}) for: {dataset}."
+
+
+def run_ai(result: Result, out_dir, client, cfg: dict, cache_dir=None, requested_ids=(),
+           unavailable_reason: str | None = None) -> None:
+    """002 AI step, after rating and rendering: second opinions + ai_summary + FR-004 limitation.
+
+    `client` None means the AI is unavailable (reason given); statuses are never changed here."""
+    from pipe_analysis.ai import client as ai_client, opinion
+
+    model = client.model if client is not None else cfg["ai"]["model"]
+    if not cfg["ai"]["enabled"]:
+        for d in result.defects:
+            d.ai_opinion = opinion.base_opinion("not_requested", model, "AI switched off ([ai] enabled = false)")
+    else:
+        opinion.run_opinions(result, client, cfg, out_dir, cache_dir, requested_ids, unavailable_reason)
+        if client is not None and not isinstance(client, ai_client.FakeAI):
+            result.ai_limitations = [ai_limitation(model, f"pipe {result.pipe_id}, run {result.run_label}")]
+        elif isinstance(client, ai_client.FakeAI):
+            result.ai_limitations = ["AI opinions in this output are fake test answers (no model was called)."]
+    result.summary.ai_summary = summary.ai_summary(result.defects, model)
+
+
+def mark_ai_not_requested(result: Result, cfg: dict) -> None:
+    """Without --ai: every defect says so explicitly (T008)."""
+    from pipe_analysis.ai.opinion import base_opinion
+
+    for d in result.defects:
+        d.ai_opinion = base_opinion("not_requested", cfg["ai"]["model"], "AI step not run (no --ai)")

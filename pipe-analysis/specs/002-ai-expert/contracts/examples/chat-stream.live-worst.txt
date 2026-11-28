@@ -1,0 +1,235 @@
+# Live transcript (claude-sonnet-5-5, fake run B, 2026-11-28). Reference question 1.
+POST /api/chat
+{"conversation_id": null, "scope": "run", "message": "What is the worst defect and why?"}
+
+event: tool_call
+data: {"id": "toolu_0177jFBu94pX2G8g3tksN5Wm", "name": "list_defects", "input": {"status": null, "change": null}}
+
+event: tool_result
+data: {"id": "toolu_0177jFBu94pX2G8g3tksN5Wm", "name": "list_defects", "summary": "4 defects: D-001 ok, D-002 urgent, D-003 plan_repair, D-004 monitor", "ok": true}
+
+event: tool_call
+data: {"id": "toolu_01Tzw61FceKCY521C77955cY", "name": "get_coverage", "input": {}}
+
+event: tool_result
+data: {"id": "toolu_01Tzw61FceKCY521C77955cY", "name": "get_coverage", "summary": "pipe urgent, 10% unverified", "ok": true}
+
+event: tool_call
+data: {"id": "toolu_01T5j3HPBE5kSvxqLbGgtM4V", "name": "view_frame", "input": {"defect_id": "D-002", "kind": "annotated"}}
+
+event: tool_result
+data: {"id": "toolu_01T5j3HPBE5kSvxqLbGgtM4V", "name": "view_frame", "summary": "showing annotated frame B_frame_0028.png", "ok": true}
+
+event: frame
+data: {"frame_id": "B_frame_0028.png", "defect_id": "D-002", "url": "/api/frames/B_frame_0028.png?kind=annotated", "kind": "annotated"}
+
+event: text
+data: {"delta": "The worst defect is **D"}
+
+event: text
+data: {"delta": "-002**, a circumfer"}
+
+event: text
+data: {"delta": "ential crack at 7.0"}
+
+event: text
+data: {"delta": " m, 3 o'"}
+
+event: text
+data: {"delta": "clock."}
+
+event: text
+data: {"delta": " Its status is **urgent**"}
+
+event: text
+data: {"delta": "."}
+
+event: text
+data: {"delta": "\n\n-"}
+
+event: text
+data: {"delta": " **Size"}
+
+event: text
+data: {"delta": ":** It spans 126°"}
+
+event: text
+data: {"delta": ". The span_"}
+
+event: text
+data: {"delta": "repair rule s"}
+
+event: text
+data: {"delta": "ets a plan-repair thre"}
+
+event: text
+data: {"delta": "shold of"}
+
+event: text
+data: {"delta": " 90°,"}
+
+event: text
+data: {"delta": " and D-002 is"}
+
+event: text
+data: {"delta": " above"}
+
+event: text
+data: {"delta": " it.\n- **Growth"}
+
+event: text
+data: {"delta": ":** It has grown "}
+
+event: text
+data: {"delta": "25% since 2025, from"}
+
+event: text
+data: {"delta": " "}
+
+event: text
+data: {"delta": "101° to 126°. That"}
+
+event: text
+data: {"delta": " growth ra"}
+
+event: text
+data: {"delta": "ises the status one"}
+
+event: text
+data: {"delta": " level, from plan rep"}
+
+event: text
+data: {"delta": "air to urgent.\n-"}
+
+event: text
+data: {"delta": " **Pipe status:**"}
+
+event: text
+data: {"delta": " D"}
+
+event: text
+data: {"delta": "-002 is the re"}
+
+event: text
+data: {"delta": "ason the wh"}
+
+event: text
+data: {"delta": "ole pipe is r"}
+
+event: text
+data: {"delta": "ated ur"}
+
+event: text
+data: {"delta": "gent.\n\nThe other defects"}
+
+event: text
+data: {"delta": " are l"}
+
+event: text
+data: {"delta": "ower:"}
+
+event: text
+data: {"delta": "\n- **D-003** ("}
+
+event: text
+data: {"delta": "10."}
+
+event: text
+data: {"delta": "0 m, 7 o"}
+
+event: text
+data: {"delta": "'clock) is plan rep"}
+
+event: text
+data: {"delta": "air and"}
+
+event: text
+data: {"delta": " new"}
+
+event: text
+data: {"delta": " this"}
+
+event: text
+data: {"delta": " run.\n- **D-004"}
+
+event: text
+data: {"delta": "** (12.0 m,"}
+
+event: text
+data: {"delta": " 8 o'clock)"}
+
+event: text
+data: {"delta": " is monitor.\n- **"}
+
+event: text
+data: {"delta": "D-001** (3.0"}
+
+event: text
+data: {"delta": " m, 10 o'"}
+
+event: text
+data: {"delta": "clock) is ok."}
+
+event: text
+data: {"delta": "\n\nOne"}
+
+event: text
+data: {"delta": " g"}
+
+event: text
+data: {"delta": "ap: 17.25–19"}
+
+event: text
+data: {"delta": ".25 m ("}
+
+event: text
+data: {"delta": "2."}
+
+event: text
+data: {"delta": "0 m, 10%"}
+
+event: text
+data: {"delta": " of the pipe) was too"}
+
+event: text
+data: {"delta": " dark to in"}
+
+event: text
+data: {"delta": "spect,"}
+
+event: text
+data: {"delta": " so nothing can"}
+
+event: text
+data: {"delta": " be said about that stretch."}
+
+event: text
+data: {"delta": "\n\nThese thresholds are the"}
+
+event: text
+data: {"delta": " team's own assumptions,"}
+
+event: text
+data: {"delta": " not a standard."}
+
+event: text
+data: {"delta": " Next,"}
+
+event: text
+data: {"delta": " have a"}
+
+event: text
+data: {"delta": " certified inspector check D-"}
+
+event: text
+data: {"delta": "002, and consider re-in"}
+
+event: text
+data: {"delta": "specting the d"}
+
+event: text
+data: {"delta": "ark stretch."}
+
+event: done
+data: {"conversation_id": "c-fecf2d02", "cited_defects": ["D-002", "D-003", "D-004", "D-001"], "tool_rounds": 2}
+

@@ -73,6 +73,9 @@ class Frame:
     center_xy: tuple[float, float] | None = None
     center_note: str | None = None
     r_far: float | None = None  # radius of the dark far-end blob (px)
+    center_source: str | None = None  # detected | input | ai_suggested (002)
+    ai_view: str | None = None  # AI-suggested view type (002 US3)
+    ai_centre_note: str | None = None
 
     @property
     def image_size(self) -> tuple[int, int]:
@@ -159,6 +162,10 @@ class Defect:
     best_quality: str = "usable"
     center_note: str | None = None
     annotated_image: str | None = None
+    ai_opinion: dict | None = None  # 002: AIOpinion (data-model.md), advisory only
+    provisional: bool = False  # 002: true only for AI-centre re-ratings
+    position_source: str = "detected"  # detected | input | ai_suggested
+    original_reason: str | None = None  # escalate reason before AI-centre re-rating
     best_obs: Observation | None = field(default=None, repr=False)  # internal, not serialised
 
     @property
@@ -191,3 +198,4 @@ class PipeSummary:
     unverified_share: float | None = None
     unverified_stretches: list[UnverifiedStretch] = field(default_factory=list)
     change_counts: dict[str, int] | None = None
+    ai_summary: dict | None = None  # 002: counts, disagreements, model

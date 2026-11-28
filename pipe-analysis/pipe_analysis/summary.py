@@ -82,3 +82,32 @@ def build_summary(defects: list[Defect], frames: list[Frame], mode: Mode, pipe_i
         unverified_stretches=cov.stretches if cov else [],
         change_counts=change_counts,
     )
+
+
+AI_COUNT_KEYS = ["agree", "disagree", "cannot_tell", "not_requested", "unavailable", "skipped_limit", "no_image"]
+
+
+def ai_summary(defects: list[Defect], model: str) -> dict:
+    """data-model.md PipeSummary.ai_summary: counts by verdict (done) or request status, disagreements."""
+    counts = {k: 0 for k in AI_COUNT_KEYS}
+    disagreements = []
+    for d in defects:
+        op = d.ai_opinion or {}
+        key = op.get("verdict") if op.get("status") == "done" else op.get("status", "not_requested")
+        counts[key] = counts.get(key, 0) + 1
+        if op.get("status") == "done" and op.get("verdict") == "disagree":
+            disagreements.append({"defect_id": d.defect_id, "rule_status": d.status.value,
+                                  "suggested_status": op.get("suggested_status")})
+    return {"counts": counts, "disagreements": disagreements,
+            "provisional_count": sum(1 for d in defects if d.provisional),
+            "escalations_recovered": 0, "model": model}
+
+
+def ai_line(ai: dict) -> str:
+    """One line for summary.txt / the demo story."""
+    c = ai["counts"]
+    parts = [f"{c[k]} {k.replace('_', ' ')}" for k in AI_COUNT_KEYS if c.get(k)]
+    dis = "; ".join(f"{x['defect_id']} rules {x['rule_status']} vs AI {x['suggested_status'] or 'other'}"
+                    for x in ai["disagreements"])
+    return (f"AI second opinion ({ai['model']}, not a decision): " + ", ".join(parts)
+            + (f" — disagreements: {dis}" if dis else ""))

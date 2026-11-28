@@ -1,0 +1,38 @@
+POST /api/chat
+{"conversation_id": null, "scope": "run", "message": "What is the worst defect, and what if the repair threshold were 130°?"}
+
+event: tool_call
+data: {"id": "t1", "name": "list_defects", "input": {"status": null}}
+
+event: tool_result
+data: {"id": "t1", "name": "list_defects", "summary": "4 defects: D-001 ok, D-002 urgent, D-003 plan_repair, D-004 monitor", "ok": true}
+
+event: tool_call
+data: {"id": "t2", "name": "get_defect", "input": {"defect_id": "D-002"}}
+
+event: tool_result
+data: {"id": "t2", "name": "get_defect", "summary": "D-002 7.0 m, 3 o'clock, span 126°, urgent (grown 25%)", "ok": true}
+
+event: frame
+data: {"frame_id": "f_0028.png", "defect_id": "D-002", "url": "/api/frames/f_0028.png?kind=annotated", "kind": "annotated"}
+
+event: tool_call
+data: {"id": "t3", "name": "what_if", "input": {"overrides": [{"key": "rules.span_repair_deg", "value": 130}]}}
+
+event: tool_result
+data: {"id": "t3", "name": "what_if", "summary": "1 change: D-002 urgent → plan_repair (126° < 130°, still raised one level for growth); pipe urgent → plan_repair", "ok": true}
+
+event: text
+data: {"delta": "The worst defect is **D-002** at 7.0 m, 3 o'clock: a circumferential crack spanning 126°, "}
+
+event: text
+data: {"delta": "which is above the 90° plan-repair threshold and has grown 25% since 2025, so the rules raised it to URGENT.\n\n"}
+
+event: text
+data: {"delta": "With a 130° repair threshold **D-002** drops to PLAN REPAIR (126° is below 130°, but its 25% growth still raises it one level), and the pipe goes from URGENT to PLAN REPAIR. "}
+
+event: text
+data: {"delta": "Remember that these thresholds are the team's assumptions, not a standard."}
+
+event: done
+data: {"conversation_id": "c-7f3a", "cited_defects": ["D-002"], "tool_rounds": 3}

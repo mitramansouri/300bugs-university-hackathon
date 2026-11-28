@@ -128,23 +128,29 @@ def normalise(raw, model: str, selected_because: str | None, key: str | None) ->
     return op
 
 
-def ask_opinion(d: Defect, frames: dict, out_dir: str | Path, client: AIClient, cfg: dict,
-                cache_dir: str | Path | None, selected_because: str, refresh: bool = False) -> dict:
-    """One opinion for one defect: case file -> cache or model -> validated AIOpinion dict."""
+def ask_opinion(d: Defect, frames: dict, out_dir: str | Path, client: AIClient | None, cfg: dict,
+                cache_dir: str | Path | None, selected_because: str, refresh: bool = False,
+                unavailable_reason: str | None = None) -> dict:
+    """One opinion for one defect: case file -> cache or model -> validated AIOpinion dict.
+
+    With client None (no credentials / offline) a cached answer is still used; otherwise unavailable."""
+    model = client.model if client is not None else cfg["ai"]["model"]
     try:
-        cf = casefile.build_defect_case(d, frames, out_dir, cfg, client.model)
+        cf = casefile.build_defect_case(d, frames, out_dir, cfg, model)
     except casefile.NoImage as e:
-        return base_opinion("no_image", client.model, str(e), selected_because)
+        return base_opinion("no_image", model, str(e), selected_because)
     ai = cfg["ai"]
 
     def call():
+        if client is None:
+            raise AIUnavailable(unavailable_reason or "AI not available")
         return client.complete_json("opinion", SYSTEM, cf.content_blocks(QUESTION), SCHEMA,
                                     ai["effort_opinion"], ref=d.defect_id)
     try:
-        payload, origin = cached_json(cf.key, cache_dir, call, refresh)
+        payload, origin = cached_json(cf.key, cache_dir, call, refresh and client is not None)
     except AIUnavailable as e:
-        return base_opinion("unavailable", client.model, e.reason, selected_because, cf.key)
-    op = normalise(payload.get("answer"), payload.get("served_by") or client.model, selected_because, cf.key)
+        return base_opinion("unavailable", model, e.reason, selected_because, cf.key)
+    op = normalise(payload.get("answer"), payload.get("served_by") or model, selected_because, cf.key)
     op["origin"] = origin if op["status"] == "done" else None
     return op
 
@@ -159,13 +165,10 @@ def run_opinions(result, client: AIClient | None, cfg: dict, out_dir: str | Path
     for d, why in skipped:
         d.ai_opinion = base_opinion("skipped_limit", model,
                                     f"over the limit of {cfg['ai']['max_opinions_per_run']} opinions per run", why)
-    if client is None:
-        for d, why in selected:
-            d.ai_opinion = base_opinion("unavailable", model, unavailable_reason or "AI not available", why)
-        return
     frames = {f.frame_id: f for f in result.frames}
     with ThreadPoolExecutor(max_workers=max(1, int(cfg["ai"]["concurrency"]))) as pool:
-        futures = [(d, pool.submit(ask_opinion, d, frames, out_dir, client, cfg, cache_dir, why))
+        futures = [(d, pool.submit(ask_opinion, d, frames, out_dir, client, cfg, cache_dir, why,
+                                               False, unavailable_reason))
                    for d, why in selected]
         for d, fut in futures:
             d.ai_opinion = fut.result()

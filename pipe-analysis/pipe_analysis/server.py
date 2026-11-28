@@ -45,12 +45,8 @@ class App:
         defects = whatif.defects_from_json(data)
         d = next(x for x in defects if x.defect_id == defect_id)
         frames = {f.frame_id: f for f in whatif.frames_from_json(data)}
-        if self.client is None:
-            op = opinion.base_opinion("unavailable", self.ctx.cfg["ai"]["model"],
-                                      self.unavailable_reason or "AI not available", "requested")
-        else:
-            op = opinion.ask_opinion(d, frames, self.ctx.out_dir, self.client, self.run_cfg(), self.cache_dir,
-                                     "requested", refresh)
+        op = opinion.ask_opinion(d, frames, self.ctx.out_dir, self.client, self.run_cfg(), self.cache_dir,
+                                 "requested", refresh, self.unavailable_reason)
         with self.ctx.lock:  # write back into the served defects.json
             self.ctx.defect(defect_id)["ai_opinion"] = op
             d.ai_opinion = op

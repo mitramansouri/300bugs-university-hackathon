@@ -30,6 +30,19 @@ story. Look at:
 - `out/demo/run_B/annotated/*.png`: best frame of each crack with outline, centre and reason;
 - `out/demo/run_B/summary.txt` and `defects.json` (the contract for the UI).
 
+## AI expert (second opinion + chat) and the shared UI
+
+```bash
+echo 'ANTHROPIC_API_KEY=sk-ant-...' > .env       # never committed
+.venv/bin/python -m pipe_analysis ui-demo         # demo data + AI opinions + API on :8765
+```
+
+An AI (Claude Sonnet 5.5) gives an advisory second opinion on escalated or borderline defects and
+answers questions about the analysis through a local HTTP API. Statuses still come from the rules.
+For the UI teammate, see [UI_TESTING.md](UI_TESTING.md) (setup, API calls, two test scenarios). The
+contract is [specs/002-ai-expert/contracts/api.md](specs/002-ai-expert/contracts/api.md).
+`analyze --ai` / `demo --ai` add opinions to `defects.json`. `serve --out <run>` serves any run.
+
 ## Real data
 
 ```bash

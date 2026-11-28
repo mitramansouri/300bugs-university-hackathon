@@ -1,0 +1,546 @@
+### Q1 POST /api/chat
+{"conversation_id": null, "scope": "defect:D-002", "message": "Look at the photo of this defect. Is it really a crack, and why is it urgent?"}
+
+event: tool_call
+data: {"id": "toolu_017cANo2fMdYD4RJRh2CWLZj", "name": "view_frame", "input": {"defect_id": "D-002", "kind": "annotated"}}
+
+event: tool_result
+data: {"id": "toolu_017cANo2fMdYD4RJRh2CWLZj", "name": "view_frame", "summary": "showing annotated frame B_frame_0028.png", "ok": true}
+
+event: frame
+data: {"frame_id": "B_frame_0028.png", "defect_id": "D-002", "url": "/api/frames/B_frame_0028.png?kind=annotated", "kind": "annotated"}
+
+event: tool_call
+data: {"id": "toolu_011aL1ZUANy1TNUvP4cLnjYu", "name": "get_ai_opinion", "input": {"defect_id": "D-002"}}
+
+event: tool_result
+data: {"id": "toolu_011aL1ZUANy1TNUvP4cLnjYu", "name": "get_ai_opinion", "summary": "D-002: AI agree", "ok": true}
+
+event: tool_call
+data: {"id": "toolu_01ANBYymnUjy4Rnp79YFooAj", "name": "explain_rule", "input": {"rule_id": "growth_bump"}}
+
+event: tool_result
+data: {"id": "toolu_01ANBYymnUjy4Rnp79YFooAj", "name": "explain_rule", "summary": "rules.growth_bump_pct = 20 (team assumption)", "ok": true}
+
+event: text
+data: {"delta": "**"}
+
+event: text
+data: {"delta": "Is"}
+
+event: text
+data: {"delta": " it a crack?**"}
+
+event: text
+data: {"delta": " The fr"}
+
+event: text
+data: {"delta": "ame shows a thin, contin"}
+
+event: text
+data: {"delta": "uous cur"}
+
+event: text
+data: {"delta": "ved line"}
+
+event: text
+data: {"delta": " on"}
+
+event: text
+data: {"delta": " the right side of the pipe"}
+
+event: text
+data: {"delta": "."}
+
+event: text
+data: {"delta": " It runs around the p"}
+
+event: text
+data: {"delta": "ipe, not along it,"}
+
+event: text
+data: {"delta": " from about 1 to 5"}
+
+event: text
+data: {"delta": " o'clock. The A"}
+
+event: text
+data: {"delta": "I second opinion ag"}
+
+event: text
+data: {"delta": "rees it"}
+
+event: text
+data: {"delta": "'s a circ"}
+
+event: text
+data: {"delta": "umferential crack. That op"}
+
+event: text
+data: {"delta": "inion is advisory, not"}
+
+event: text
+data: {"delta": " a decision. It"}
+
+event: text
+data: {"delta": " also says"}
+
+event: text
+data: {"delta": " the image is un"}
+
+event: text
+data: {"delta": "usually smooth and regular"}
+
+event: text
+data: {"delta": ", with a plain grey background"}
+
+event: text
+data: {"delta": ". So"}
+
+event: text
+data: {"delta": " please"}
+
+event: text
+data: {"delta": " check that"}
+
+event: text
+data: {"delta": " it isn't a joint,"}
+
+event: text
+data: {"delta": " a lens artefact, or"}
+
+event: text
+data: {"delta": " a cam"}
+
+event: text
+data: {"delta": "era roll. Wat"}
+
+event: text
+data: {"delta": "ch the video near"}
+
+event: text
+data: {"delta": " "}
+
+event: text
+data: {"delta": "7.0 m to confir"}
+
+event: text
+data: {"delta": "m.\n\n**Why **"}
+
+event: text
+data: {"delta": "D-002** is urgent"}
+
+event: text
+data: {"delta": " (at 7.0 m"}
+
+event: text
+data: {"delta": ", "}
+
+event: text
+data: {"delta": "3 o'clock):**"}
+
+event: text
+data: {"delta": "\n- **span_repair:"}
+
+event: text
+data: {"delta": "** the crack spans 126"}
+
+event: text
+data: {"delta": "°"}
+
+event: text
+data: {"delta": ", which is at"}
+
+event: text
+data: {"delta": " or above the 90° thresh"}
+
+event: text
+data: {"delta": "old."}
+
+event: text
+data: {"delta": " On"}
+
+event: text
+data: {"delta": " its own this gives pl"}
+
+event: text
+data: {"delta": "an repair.\n- **grow"}
+
+event: text
+data: {"delta": "th_bump:** the"}
+
+event: text
+data: {"delta": " span gr"}
+
+event: text
+data: {"delta": "ew "}
+
+event: text
+data: {"delta": "25% since 2025 ("}
+
+event: text
+data: {"delta": "101° → 126°). The"}
+
+event: text
+data: {"delta": " threshold is 20%,"}
+
+event: text
+data: {"delta": " and"}
+
+event: text
+data: {"delta": " a"}
+
+event: text
+data: {"delta": " crack"}
+
+event: text
+data: {"delta": " over"}
+
+event: text
+data: {"delta": " it is"}
+
+event: text
+data: {"delta": " raised one level."}
+
+event: text
+data: {"delta": " Plan repair bec"}
+
+event: text
+data: {"delta": "omes **"}
+
+event: text
+data: {"delta": "urgent**.\n- It"}
+
+event: text
+data: {"delta": " also f"}
+
+event: text
+data: {"delta": "ired"}
+
+event: text
+data: {"delta": " width_monitor (rel"}
+
+event: text
+data: {"delta": "ative width 0.021,"}
+
+event: text
+data: {"delta": " approximate, thre"}
+
+event: text
+data: {"delta": "shold 0.01)."}
+
+event: text
+data: {"delta": " That is only"}
+
+event: text
+data: {"delta": " the mon"}
+
+event: text
+data: {"delta": "itor level.\n\nAll of"}
+
+event: text
+data: {"delta": " these thresholds are the team"}
+
+event: text
+data: {"delta": "'s own assumptions, not"}
+
+event: text
+data: {"delta": " a standard.\n\n**Next"}
+
+event: text
+data: {"delta": " ste"}
+
+event: text
+data: {"delta": "ps:**"}
+
+event: text
+data: {"delta": "\n1. Compare the "}
+
+event: text
+data: {"delta": "2025 and current footage at"}
+
+event: text
+data: {"delta": " about 7 "}
+
+event: text
+data: {"delta": "m."}
+
+event: text
+data: {"delta": " Check"}
+
+event: text
+data: {"delta": " that both"}
+
+event: text
+data: {"delta": " spans were measured the same way"}
+
+event: text
+data: {"delta": ", because"}
+
+event: text
+data: {"delta": " the growth fig"}
+
+event: text
+data: {"delta": "ure dr"}
+
+event: text
+data: {"delta": "ives the urgent"}
+
+event: text
+data: {"delta": " r"}
+
+event: text
+data: {"delta": "ating.\n2. Check wh"}
+
+event: text
+data: {"delta": "ether the crack is open, displ"}
+
+event: text
+data: {"delta": "aced or"}
+
+event: text
+data: {"delta": " leaking.\n3. If"}
+
+event: text
+data: {"delta": " you want"}
+
+event: text
+data: {"delta": ","}
+
+event: text
+data: {"delta": " I can run"}
+
+event: text
+data: {"delta": " a what-if on"}
+
+event: text
+data: {"delta": " the th"}
+
+event: text
+data: {"delta": "resholds. Nothing"}
+
+event: text
+data: {"delta": " would be stored."}
+
+event: done
+data: {"conversation_id": "c-46aa6784", "cited_defects": ["D-002"], "tool_rounds": 1}
+
+### Q2 POST /api/chat
+{"conversation_id": "c-46aa6784", "scope": "defect:D-002", "message": "What would change if the repair threshold were 130°?"}
+
+event: tool_call
+data: {"id": "toolu_01EXkgBuS4Etif1Xe4p98nM1", "name": "what_if", "input": {"overrides": [{"key": "rules.span_repair_deg", "value": 130}]}}
+
+event: tool_result
+data: {"id": "toolu_01EXkgBuS4Etif1Xe4p98nM1", "name": "what_if", "summary": "1 change(s): D-002 urgent → plan_repair; pipe urgent → plan_repair", "ok": true}
+
+event: text
+data: {"delta": "With a 130° rep"}
+
+event: text
+data: {"delta": "air threshold, **D-"}
+
+event: text
+data: {"delta": "002** ("}
+
+event: text
+data: {"delta": "7.0 m, 3"}
+
+event: text
+data: {"delta": " o'clock)"}
+
+event: text
+data: {"delta": " would drop from **urgent"}
+
+event: text
+data: {"delta": "** to **plan_repair"}
+
+event: text
+data: {"delta": "**."}
+
+event: text
+data: {"delta": " Its 126° span would"}
+
+event: text
+data: {"delta": " be under"}
+
+event: text
+data: {"delta": " "}
+
+event: text
+data: {"delta": "130°, so span"}
+
+event: text
+data: {"delta": "_repair would"}
+
+event: text
+data: {"delta": " no longer fire. The cr"}
+
+event: text
+data: {"delta": "ack would then r"}
+
+event: text
+data: {"delta": "ate only mon"}
+
+event: text
+data: {"delta": "itor on"}
+
+event: text
+data: {"delta": " its own, and the 25%"}
+
+event: text
+data: {"delta": " growth bump would raise that"}
+
+event: text
+data: {"delta": " one"}
+
+event: text
+data: {"delta": " level to plan rep"}
+
+event: text
+data: {"delta": "air.\n\n-"}
+
+event: text
+data: {"delta": " The other "}
+
+event: text
+data: {"delta": "3 defects would"}
+
+event: text
+data: {"delta": " not change.\n- The pip"}
+
+event: text
+data: {"delta": "e status would fall from ur"}
+
+event: text
+data: {"delta": "gent to plan_repair"}
+
+event: text
+data: {"delta": ". The"}
+
+event: text
+data: {"delta": " pipe would still car"}
+
+event: text
+data: {"delta": "ry a note"}
+
+event: text
+data: {"delta": " that 2.0 m ("}
+
+event: text
+data: {"delta": "10%) is unverified because"}
+
+event: text
+data: {"delta": " it was too dark ("}
+
+event: text
+data: {"delta": "17.2–19.2 "}
+
+event: text
+data: {"delta": "m)."}
+
+event: text
+data: {"delta": "\n- One o"}
+
+event: text
+data: {"delta": "ddity: the new"}
+
+event: text
+data: {"delta": " reason text says"}
+
+event: text
+data: {"delta": " \"≥ 30°\"."}
+
+event: text
+data: {"delta": " I"}
+
+event: text
+data: {"delta": " can"}
+
+event: text
+data: {"delta": "'t expl"}
+
+event: text
+data: {"delta": "ain that from the"}
+
+event: text
+data: {"delta": " tools, so tre"}
+
+event: text
+data: {"delta": "at the w"}
+
+event: text
+data: {"delta": "ording with"}
+
+event: text
+data: {"delta": " caution.\n\nThis was a what"}
+
+event: text
+data: {"delta": "-if only. Nothing"}
+
+event: text
+data: {"delta": " was stored,"}
+
+event: text
+data: {"delta": " and the official stat"}
+
+event: text
+data: {"delta": "uses and"}
+
+event: text
+data: {"delta": " settings are unchanged."}
+
+event: text
+data: {"delta": " The th"}
+
+event: text
+data: {"delta": "resholds are the team's own"}
+
+event: text
+data: {"delta": " assumptions,"}
+
+event: text
+data: {"delta": " not a standard. A"}
+
+event: text
+data: {"delta": " 130° thre"}
+
+event: text
+data: {"delta": "shold that just cl"}
+
+event: text
+data: {"delta": "ears a"}
+
+event: text
+data: {"delta": " 126° crack that"}
+
+event: text
+data: {"delta": " is"}
+
+event: text
+data: {"delta": " still"}
+
+event: text
+data: {"delta": " growing should"}
+
+event: text
+data: {"delta": " be a"}
+
+event: text
+data: {"delta": " de"}
+
+event: text
+data: {"delta": "liberate choice, not a"}
+
+event: text
+data: {"delta": " way"}
+
+event: text
+data: {"delta": " to lower the r"}
+
+event: text
+data: {"delta": "ating."}
+
+event: done
+data: {"conversation_id": "c-46aa6784", "cited_defects": ["D-002"], "tool_rounds": 1}
+

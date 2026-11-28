@@ -1,0 +1,681 @@
+### Q1 POST /api/chat
+{"conversation_id": null, "scope": "defect:D-003", "message": "Look at the photo. The width is only just above the repair threshold — is plan repair justified, and what should I check by eye?"}
+
+event: tool_call
+data: {"id": "toolu_012y2q3t1mmAw5mrpDUZXzru", "name": "view_frame", "input": {"defect_id": "D-003", "kind": "annotated"}}
+
+event: tool_result
+data: {"id": "toolu_012y2q3t1mmAw5mrpDUZXzru", "name": "view_frame", "summary": "showing annotated frame B_frame_0040.png", "ok": true}
+
+event: frame
+data: {"frame_id": "B_frame_0040.png", "defect_id": "D-003", "url": "/api/frames/B_frame_0040.png?kind=annotated", "kind": "annotated"}
+
+event: tool_call
+data: {"id": "toolu_01W2xKF5jYUKK4mPF62A9QGD", "name": "explain_rule", "input": {"rule_id": "width_repair"}}
+
+event: tool_result
+data: {"id": "toolu_01W2xKF5jYUKK4mPF62A9QGD", "name": "explain_rule", "summary": "rules.width_repair = 0.03 (team assumption)", "ok": true}
+
+event: tool_call
+data: {"id": "toolu_012WjB57mx5uyQ75Sz8iMBWa", "name": "what_if", "input": {"overrides": [{"key": "rules.width_repair", "value": 0.04}]}}
+
+event: tool_result
+data: {"id": "toolu_012WjB57mx5uyQ75Sz8iMBWa", "name": "what_if", "summary": "0 change(s); pipe stays urgent", "ok": true}
+
+event: text
+data: {"delta": "Plan repair for"}
+
+event: text
+data: {"delta": " **D-003** ("}
+
+event: text
+data: {"delta": "crack at about"}
+
+event: text
+data: {"delta": " 10.0 m, cl"}
+
+event: text
+data: {"delta": "ock "}
+
+event: text
+data: {"delta": "7,"}
+
+event: text
+data: {"delta": " new since 2025) is just"}
+
+event: text
+data: {"delta": "ified by the r"}
+
+event: text
+data: {"delta": "ules."}
+
+event: text
+data: {"delta": " The width is"}
+
+event: text
+data: {"delta": "n't the only reason, so"}
+
+event: text
+data: {"delta": " the bor"}
+
+event: text
+data: {"delta": "derline width do"}
+
+event: text
+data: {"delta": "esn't dec"}
+
+event: text
+data: {"delta": "ide it"}
+
+event: text
+data: {"delta": ".\n\n**Why it"}
+
+event: text
+data: {"delta": "'s"}
+
+event: text
+data: {"delta": " pl"}
+
+event: text
+data: {"delta": "an repair**"}
+
+event: text
+data: {"delta": "\n- The"}
+
+event: text
+data: {"delta": " width rule ("}
+
+event: text
+data: {"delta": "`width_repair`) f"}
+
+event: text
+data: {"delta": "ired at"}
+
+event: text
+data: {"delta": " "}
+
+event: text
+data: {"delta": "0.033 against"}
+
+event: text
+data: {"delta": " a threshold of 0."}
+
+event: text
+data: {"delta": "03. The report"}
+
+event: text
+data: {"delta": " mar"}
+
+event: text
+data: {"delta": "ks this"}
+
+event: text
+data: {"delta": " width"}
+
+event: text
+data: {"delta": " as approximate, so a"}
+
+event: text
+data: {"delta": " marg"}
+
+event: text
+data: {"delta": "in that"}
+
+event: text
+data: {"delta": " small is"}
+
+event: text
+data: {"delta": " within"}
+
+event: text
+data: {"delta": " the"}
+
+event: text
+data: {"delta": " meas"}
+
+event: text
+data: {"delta": "urement's"}
+
+event: text
+data: {"delta": " uncertainty.\n-"}
+
+event: text
+data: {"delta": " The"}
+
+event: text
+data: {"delta": " branching rule (`branching"}
+
+event: text
+data: {"delta": "_repair`) also"}
+
+event: text
+data: {"delta": " fired independ"}
+
+event: text
+data: {"delta": "ently."}
+
+event: text
+data: {"delta": " It need"}
+
+event: text
+data: {"delta": "s 3 arms or"}
+
+event: text
+data: {"delta": " more, and D"}
+
+event: text
+data: {"delta": "-003 has ex"}
+
+event: text
+data: {"delta": "actly 3. That"}
+
+event: text
+data: {"delta": " is also right"}
+
+event: text
+data: {"delta": " at the threshold.\n-"}
+
+event: text
+data: {"delta": " A"}
+
+event: text
+data: {"delta": " what"}
+
+event: text
+data: {"delta": "-if with"}
+
+event: text
+data: {"delta": " the"}
+
+event: text
+data: {"delta": " width threshold raised to "}
+
+event: text
+data: {"delta": "0.04 changed no"}
+
+event: text
+data: {"delta": " def"}
+
+event: text
+data: {"delta": "ect statuses. D"}
+
+event: text
+data: {"delta": "-003 stay"}
+
+event: text
+data: {"delta": "ed at plan rep"}
+
+event: text
+data: {"delta": "air,"}
+
+event: text
+data: {"delta": " pres"}
+
+event: text
+data: {"delta": "umably because the branching rule"}
+
+event: text
+data: {"delta": " still holds it"}
+
+event: text
+data: {"delta": " there"}
+
+event: text
+data: {"delta": ". Nothing was stored"}
+
+event: text
+data: {"delta": "."}
+
+event: text
+data: {"delta": "\n- The th"}
+
+event: text
+data: {"delta": "resholds are the team's own"}
+
+event: text
+data: {"delta": " assumptions, not a stand"}
+
+event: text
+data: {"delta": "ard."}
+
+event: text
+data: {"delta": "\n\n**What to check by eye"}
+
+event: text
+data: {"delta": " in"}
+
+event: text
+data: {"delta": " the photo**\n- **"}
+
+event: text
+data: {"delta": "Arm"}
+
+event: text
+data: {"delta": " count:** the"}
+
+event: text
+data: {"delta": " annotated frame shows a"}
+
+event: text
+data: {"delta": " Y-sh"}
+
+event: text
+data: {"delta": "aped cr"}
+
+event: text
+data: {"delta": "ack at"}
+
+event: text
+data: {"delta": " the lower left"}
+
+event: text
+data: {"delta": ","}
+
+event: text
+data: {"delta": " with two ar"}
+
+event: text
+data: {"delta": "ms sp"}
+
+event: text
+data: {"delta": "reading out and one running"}
+
+event: text
+data: {"delta": " down."}
+
+event: text
+data: {"delta": " Check that all"}
+
+event: text
+data: {"delta": " three are real c"}
+
+event: text
+data: {"delta": "racks and not sc"}
+
+event: text
+data: {"delta": "ratches"}
+
+event: text
+data: {"delta": ", a"}
+
+event: text
+data: {"delta": " jo"}
+
+event: text
+data: {"delta": "int line"}
+
+event: text
+data: {"delta": " or a st"}
+
+event: text
+data: {"delta": "ain. If"}
+
+event: text
+data: {"delta": " one"}
+
+event: text
+data: {"delta": " ar"}
+
+event: text
+data: {"delta": "m isn't a crack,"}
+
+event: text
+data: {"delta": " the branching rule dr"}
+
+event: text
+data: {"delta": "ops out."}
+
+event: text
+data: {"delta": "\n- **Width:** the"}
+
+event: text
+data: {"delta": " crack looks thin in"}
+
+event: text
+data: {"delta": " this"}
+
+event: text
+data: {"delta": " frame. Check the"}
+
+event: text
+data: {"delta": " width against a known"}
+
+event: text
+data: {"delta": " re"}
+
+event: text
+data: {"delta": "ference, such as the"}
+
+event: text
+data: {"delta": " pipe w"}
+
+event: text
+data: {"delta": "all or a jo"}
+
+event: text
+data: {"delta": "int, in other"}
+
+event: text
+data: {"delta": " fr"}
+
+event: text
+data: {"delta": "ames from"}
+
+event: text
+data: {"delta": " "}
+
+event: text
+data: {"delta": "9.25–10.0 "}
+
+event: text
+data: {"delta": "m. The frame is dark"}
+
+event: text
+data: {"delta": " and no"}
+
+event: text
+data: {"delta": "isy,"}
+
+event: text
+data: {"delta": " and"}
+
+event: text
+data: {"delta": " the crack s"}
+
+event: text
+data: {"delta": "its near the ed"}
+
+event: text
+data: {"delta": "ge of the view"}
+
+event: text
+data: {"delta": ".\n- **Position"}
+
+event: text
+data: {"delta": ":** the cam"}
+
+event: text
+data: {"delta": "era was"}
+
+event: text
+data: {"delta": " at 10.0 m and"}
+
+event: text
+data: {"delta": " the crack is slightly "}
+
+event: text
+data: {"delta": "ahead of"}
+
+event: text
+data: {"delta": " it."}
+
+event: text
+data: {"delta": " Conf"}
+
+event: text
+data: {"delta": "irm where"}
+
+event: text
+data: {"delta": " it actually s"}
+
+event: text
+data: {"delta": "its.\n- **Other"}
+
+event: text
+data: {"delta": " sign"}
+
+event: text
+data: {"delta": "s:** look"}
+
+event: text
+data: {"delta": " for displa"}
+
+event: text
+data: {"delta": "ced edges"}
+
+event: text
+data: {"delta": ", miss"}
+
+event: text
+data: {"delta": "ing material"}
+
+event: text
+data: {"delta": " or"}
+
+event: text
+data: {"delta": " water"}
+
+event: text
+data: {"delta": " "}
+
+event: text
+data: {"delta": "ingress.\n\nThe"}
+
+event: text
+data: {"delta": " AI second opinion ag"}
+
+event: text
+data: {"delta": "rees with the r"}
+
+event: text
+data: {"delta": "ating. It is advisory only"}
+
+event: text
+data: {"delta": ".\n\n**"}
+
+event: text
+data: {"delta": "Next step"}
+
+event: text
+data: {"delta": ":"}
+
+event: text
+data: {"delta": "** if"}
+
+event: text
+data: {"delta": " the arms and"}
+
+event: text
+data: {"delta": " width h"}
+
+event: text
+data: {"delta": "old up on a clos"}
+
+event: text
+data: {"delta": "er look, ke"}
+
+event: text
+data: {"delta": "ep it"}
+
+event: text
+data: {"delta": " as"}
+
+event: text
+data: {"delta": " plan repair. If you"}
+
+event: text
+data: {"delta": " do"}
+
+event: text
+data: {"delta": "ubt the arm"}
+
+event: text
+data: {"delta": " count, have"}
+
+event: text
+data: {"delta": " a"}
+
+event: text
+data: {"delta": " certified inspector confirm"}
+
+event: text
+data: {"delta": " it."}
+
+event: text
+data: {"delta": " The pipe's over"}
+
+event: text
+data: {"delta": "all status is **"}
+
+event: text
+data: {"delta": "urgent**"}
+
+event: text
+data: {"delta": ", and"}
+
+event: text
+data: {"delta": " that com"}
+
+event: text
+data: {"delta": "es from D"}
+
+event: text
+data: {"delta": "-002, not D-003."}
+
+event: done
+data: {"conversation_id": "c-1eda69e7", "cited_defects": ["D-003", "D-002"], "tool_rounds": 1}
+
+### Q2 POST /api/chat
+{"conversation_id": "c-1eda69e7", "scope": "defect:D-003", "message": "What if the width repair threshold were 0.035?"}
+
+event: tool_call
+data: {"id": "toolu_01VfaxV9gdbuxxVJuWgJvd4j", "name": "what_if", "input": {"overrides": [{"key": "rules.width_repair", "value": 0.035}]}}
+
+event: tool_result
+data: {"id": "toolu_01VfaxV9gdbuxxVJuWgJvd4j", "name": "what_if", "summary": "0 change(s); pipe stays urgent", "ok": true}
+
+event: text
+data: {"delta": "Raising the width rep"}
+
+event: text
+data: {"delta": "air threshold to 0."}
+
+event: text
+data: {"delta": "035 chang"}
+
+event: text
+data: {"delta": "es nothing."}
+
+event: text
+data: {"delta": " All"}
+
+event: text
+data: {"delta": " 4 defects ke"}
+
+event: text
+data: {"delta": "ep their statuses, and the"}
+
+event: text
+data: {"delta": " pipe st"}
+
+event: text
+data: {"delta": "ays **urgent**."}
+
+event: text
+data: {"delta": " Nothing was stored."}
+
+event: text
+data: {"delta": "\n\nAt"}
+
+event: text
+data: {"delta": " 0.035, the width of"}
+
+event: text
+data: {"delta": " **D-003** (0."}
+
+event: text
+data: {"delta": "033"}
+
+event: text
+data: {"delta": ")"}
+
+event: text
+data: {"delta": " would"}
+
+event: text
+data: {"delta": " no longer tr"}
+
+event: text
+data: {"delta": "igger the width"}
+
+event: text
+data: {"delta": " rule. **"}
+
+event: text
+data: {"delta": "D-003** st"}
+
+event: text
+data: {"delta": "ays at pl"}
+
+event: text
+data: {"delta": "an repair an"}
+
+event: text
+data: {"delta": "yway,"}
+
+event: text
+data: {"delta": " because the"}
+
+event: text
+data: {"delta": " branching rule (3"}
+
+event: text
+data: {"delta": " arms against"}
+
+event: text
+data: {"delta": " a threshold of 3)"}
+
+event: text
+data: {"delta": " still fires on"}
+
+event: text
+data: {"delta": " its own."}
+
+event: text
+data: {"delta": " Only a"}
+
+event: text
+data: {"delta": " change"}
+
+event: text
+data: {"delta": " to the branching thre"}
+
+event: text
+data: {"delta": "shold,"}
+
+event: text
+data: {"delta": " or a check by"}
+
+event: text
+data: {"delta": " eye show"}
+
+event: text
+data: {"delta": "ing it"}
+
+event: text
+data: {"delta": " isn't really"}
+
+event: text
+data: {"delta": " "}
+
+event: text
+data: {"delta": "3 arms, would move"}
+
+event: text
+data: {"delta": " it."}
+
+event: text
+data: {"delta": "\n\nThese"}
+
+event: text
+data: {"delta": " thresholds are the team's"}
+
+event: text
+data: {"delta": " own assumptions, not a"}
+
+event: text
+data: {"delta": " standard."}
+
+event: done
+data: {"conversation_id": "c-1eda69e7", "cited_defects": ["D-003"], "tool_rounds": 1}
+

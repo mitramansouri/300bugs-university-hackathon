@@ -28,7 +28,7 @@ def make_ai(cfg: dict, fake: bool = False, client=None):
 
 
 def run_analyze(coco, images, run=None, previous=None, config_path=None, out=None, coarse_masks=False,
-                ai=False, ai_cache_dir=None, ai_fake=False, ai_client=None):
+                ai=False, ai_cache_dir=None, ai_fake=False, ai_client=None, ai_requested=()):
     cfg = config.load_config(config_path)
     if coarse_masks:  # hand-drawn polygons: width and skeleton branching are not measurable
         cfg["rules"]["use_width_rules"] = False
@@ -41,7 +41,7 @@ def run_analyze(coco, images, run=None, previous=None, config_path=None, out=Non
     if ai:
         client, why = make_ai(cfg, ai_fake, ai_client)
         pipeline.run_ai(result, out, client, cfg, Path(ai_cache_dir) if ai_cache_dir else out / "ai" / "cache",
-                        unavailable_reason=why)
+                        requested_ids=ai_requested, unavailable_reason=why)
     else:
         pipeline.mark_ai_not_requested(result, cfg)
     render.write_summary_txt(result, out / "summary.txt")
@@ -72,17 +72,50 @@ def cmd_fake(a) -> int:
     return 0
 
 
-def cmd_demo(a) -> int:
+def run_demo(out="out/demo", ai=False, ai_cache_dir=None, ai_fake=False, requested_b=()):
+    """Fake data -> run A -> run B vs A. Returns (result A, out A, result B, out B)."""
     data = fake.generate("data/fake", 42)
-    base = Path(a.out)
-    ai = dict(ai=a.ai or a.ai_fake, ai_cache_dir=a.ai_cache_dir, ai_fake=a.ai_fake)
+    base = Path(out)
+    kw = dict(ai=ai or ai_fake, ai_cache_dir=ai_cache_dir, ai_fake=ai_fake)
     res_a, out_a = run_analyze(data / "run_A/coco.json", data / "run_A/images", data / "run_A/run.json",
-                               out=base / "run_A", **ai)
+                               out=base / "run_A", **kw)
     res_b, out_b = run_analyze(data / "run_B/coco.json", data / "run_B/images", data / "run_B/run.json",
-                               previous=out_a / "defects.json", out=base / "run_B", **ai)
+                               previous=out_a / "defects.json", out=base / "run_B", ai_requested=requested_b, **kw)
+    return res_a, out_a, res_b, out_b
+
+
+def cmd_demo(a) -> int:
+    res_a, out_a, res_b, out_b = run_demo(a.out, a.ai, a.ai_cache_dir, a.ai_fake)
     print(f"Run A ({res_a.run_label}): {res_a.summary.status.value.upper()}  -> {out_a}/")
     print()
     print(story(res_b, out_b))
+    return 0
+
+
+# Test scenarios for the shared UI (UI_TESTING.md): defects whose AI opinion is prepared in advance.
+UI_SCENARIO_DEFECTS = ("D-002", "D-003")
+
+
+def cmd_ui_demo(a) -> int:
+    """One command for the UI teammate: demo data + AI opinions for the test scenarios + serve run B."""
+    print("Preparing demo runs A/B with AI second opinions (first time ~30 s, then cached)...")
+    _, _, res_b, out_b = run_demo(a.out, True, a.ai_cache_dir, a.ai_fake, UI_SCENARIO_DEFECTS)
+    print()
+    print(story(res_b, out_b))
+    base = f"http://{a.host}:{a.port}"
+    print("\nTest scenarios (UI_TESTING.md):")
+    for did in UI_SCENARIO_DEFECTS:
+        d = next(x for x in res_b.defects if x.defect_id == did)
+        op = d.ai_opinion or {}
+        ai = render.ai_cell(op) if op.get("status") == "done" else f"{op.get('status')}: {op.get('status_note')}"
+        print(f"  {did} {d.status.value.upper():12} photo {base}/api/frames/{d.best_frame}?kind=annotated  AI: {ai}")
+    if a.no_serve:
+        return 0
+    print()
+    from pipe_analysis import server
+    cfg = config.load_config()
+    client, why = make_ai(cfg, a.ai_fake)
+    server.serve(out_b, cfg, a.host, a.port, client, why, a.ai_cache_dir)
     return 0
 
 
@@ -157,6 +190,14 @@ def build_parser() -> argparse.ArgumentParser:
     dm.add_argument("--out", default="out/demo")
     _ai_flags(dm)
     dm.set_defaults(func=cmd_demo)
+    ud = sub.add_parser("ui-demo", help="demo data + AI opinions for the UI test scenarios, then serve run B")
+    ud.add_argument("--out", default="out/demo")
+    ud.add_argument("--host", default="127.0.0.1")
+    ud.add_argument("--port", type=int, default=8765)
+    ud.add_argument("--ai-cache-dir", help="where AI answers are cached (default: <out>/<run>/ai/cache)")
+    ud.add_argument("--ai-fake", action="store_true", help="canned fake AI answers (no network, no key)")
+    ud.add_argument("--no-serve", action="store_true", help="only prepare the data, do not start the server")
+    ud.set_defaults(func=cmd_ui_demo)
     sv = sub.add_parser("serve", help="local HTTP API + AI chat for the shared UI (contracts/api.md)")
     sv.add_argument("--out", required=True, help="analysed run folder (holds defects.json)")
     sv.add_argument("--host", default="127.0.0.1")

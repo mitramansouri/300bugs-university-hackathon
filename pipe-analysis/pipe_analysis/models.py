@@ -118,6 +118,7 @@ class Observation:
     bbox_px: list[int]
     geometry: Geometry
     segmentation: object = field(default=None, repr=False)  # raw COCO segmentation (for re-drawing)
+    track_id: int | str | None = None  # same object across frames, from the segmenter's tracker (optional)
 
 
 @dataclass

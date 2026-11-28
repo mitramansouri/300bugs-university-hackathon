@@ -17,7 +17,7 @@ REQUIRED: dict[str, set[str]] = {
         "min_mask_px", "cluster_gap_rel", "min_branch_px",
         "orient_circ_ratio", "orient_long_ratio", "image_orient_tol_deg",
     },
-    "merge": {"merge_distance_m", "merge_max_center_gap_deg"},
+    "merge": {"merge_distance_m", "merge_max_center_gap_deg", "use_track_ids"},
     "coverage": {"frame_coverage_m", "min_gap_m", "unverified_escalate_share"},
     "rules": {
         "span_monitor_deg", "span_repair_deg", "span_urgent_deg",

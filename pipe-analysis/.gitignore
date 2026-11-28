@@ -23,3 +23,6 @@ __pycache__/
 
 # Secrets (API keys)
 .env
+
+# Imported videos (frames are large; recreate with `import-video`)
+/data/video/

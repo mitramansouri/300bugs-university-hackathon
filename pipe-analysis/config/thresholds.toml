@@ -27,6 +27,7 @@ image_orient_tol_deg = 22.5  # ASSUMPTION: principal axis within 22.5 deg of hor
 [merge]
 merge_distance_m = 0.5    # ASSUMPTION: observations <= 0.5 m apart may be the same crack (R11)
 merge_max_center_gap_deg = 30  # ASSUMPTION: or arc centres within 30 deg (keeps narrow/longitudinal cracks together)
+use_track_ids = true      # ASSUMPTION: annotations with the same `track_id` (segmenter's video tracker, e.g. SAM) are one crack, even without a pipe centre; split only if two known clock positions clearly differ
 
 [coverage]
 frame_coverage_m = 0.5    # ASSUMPTION: one usable frame verifies 0.5 m of pipe ahead of the camera (R13)

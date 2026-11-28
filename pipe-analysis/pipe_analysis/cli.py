@@ -119,6 +119,24 @@ def cmd_ui_demo(a) -> int:
     return 0
 
 
+def cmd_import_video(a) -> int:
+    from pipe_analysis.video_import import VideoImportError, import_sam_video
+
+    out = Path(a.out) if a.out else Path("data/video") / _safe(Path(a.video).stem)
+    try:
+        r = import_sam_video(a.video, a.annotations, out, a.every, a.length_m, a.pipe_id, a.run_label,
+                             a.diameter_mm)
+    except VideoImportError as e:
+        print(e, file=sys.stderr)
+        return 2
+    print(f"imported {r['frames']} frames ({r['frames_with_detections']} with detections), "
+          f"{r['annotations']} masks, {r['tracks']} tracked objects -> {out}/ [{r['mode']}]")
+    run = f" --run {out}/run.json" if r["mode"] == "run" else ""
+    print(f"next: .venv/bin/python -m pipe_analysis analyze --coco {out}/coco.json --images {out}/frames"
+          f"{run} --out out/{out.name} --ai")
+    return 0
+
+
 def cmd_serve(a) -> int:
     from pipe_analysis import server
 
@@ -190,6 +208,18 @@ def build_parser() -> argparse.ArgumentParser:
     dm.add_argument("--out", default="out/demo")
     _ai_flags(dm)
     dm.set_defaults(func=cmd_demo)
+    iv = sub.add_parser("import-video", help="video + SAM video annotations -> frames + coco.json (+ run.json)")
+    iv.add_argument("--video", required=True, help="the video the masks were made on (mp4)")
+    iv.add_argument("--annotations", required=True, help="SAM video export JSON (frames[].objects[].segmentation)")
+    iv.add_argument("--out", help="default: data/video/<video name>")
+    iv.add_argument("--every", type=int, default=3, help="keep every N-th frame (default 3)")
+    iv.add_argument("--length-m", type=float,
+                    help="pipe length covered by the video; distances then assume uniform speed (run mode). "
+                         "Without it: still-images mode, frames with detections only")
+    iv.add_argument("--pipe-id")
+    iv.add_argument("--run-label", default="video")
+    iv.add_argument("--diameter-mm", type=float)
+    iv.set_defaults(func=cmd_import_video)
     ud = sub.add_parser("ui-demo", help="demo data + AI opinions for the UI test scenarios, then serve run B")
     ud.add_argument("--out", default="out/demo")
     ud.add_argument("--host", default="127.0.0.1")

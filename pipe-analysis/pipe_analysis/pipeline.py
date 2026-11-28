@@ -55,7 +55,7 @@ def observe_frame(frame: Frame, anns: list[dict], categories: dict[int, str], mo
             class_name=categories[a["category_id"]], model_score=a.get("score"),
             area_px=int(m.sum()),
             bbox_px=[int(xs.min()), int(ys.min()), int(xs.max() - xs.min() + 1), int(ys.max() - ys.min() + 1)],
-            geometry=geo, segmentation=a["segmentation"],
+            geometry=geo, segmentation=a["segmentation"], track_id=a.get("track_id"),
         ))
     return obs
 

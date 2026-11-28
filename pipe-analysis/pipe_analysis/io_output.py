@@ -20,6 +20,15 @@ LIMITATIONS = [
 ]
 
 
+def coarse_limitations(rules: dict) -> list[str]:
+    off = [name for key, name in (("use_width_rules", "width"), ("use_branching_rules", "branching"))
+           if not rules[key]]
+    if not off:
+        return []
+    return [f"{' and '.join(off).capitalize()} rules disabled: masks are too coarse (e.g. hand-drawn "
+            f"polygons) to measure {' or '.join(off)}; status uses position, span and orientation only."]
+
+
 def _clean(obj):
     """Enums -> values, tuples -> lists, floats rounded: deterministic, JSON-ready."""
     if isinstance(obj, dict):
@@ -70,9 +79,7 @@ def build(result, artifacts: dict | None = None) -> dict:
             "center_xy": f.center_xy, "center_note": f.center_note,
         } for f in result.frames],
         "artifacts": artifacts or {},
-        "limitations": LIMITATIONS + ([] if result.cfg["rules"]["use_width_rules"] else
-                                      ["Width rules disabled (use_width_rules = false): masks are too coarse "
-                                       "to measure crack width; status uses span, orientation, branching only."]),
+        "limitations": LIMITATIONS + coarse_limitations(result.cfg["rules"]),
         "warnings": result.warnings,
         "config_used": result.cfg,
     }

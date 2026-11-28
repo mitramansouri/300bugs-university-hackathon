@@ -15,8 +15,11 @@ def _safe(s: str) -> str:
     return "".join(ch if ch.isalnum() or ch in "-_." else "_" for ch in s)
 
 
-def run_analyze(coco, images, run=None, previous=None, config_path=None, out=None):
+def run_analyze(coco, images, run=None, previous=None, config_path=None, out=None, coarse_masks=False):
     cfg = config.load_config(config_path)
+    if coarse_masks:  # hand-drawn polygons: width and skeleton branching are not measurable
+        cfg["rules"]["use_width_rules"] = False
+        cfg["rules"]["use_branching_rules"] = False
     result = pipeline.analyze(coco, images, run, previous, cfg)
     out = Path(out) if out else Path("out") / f"{_safe(result.pipe_id)}_{_safe(result.run_label)}"
     out.mkdir(parents=True, exist_ok=True)
@@ -38,7 +41,7 @@ def _print_result(result, out: Path) -> None:
 
 
 def cmd_analyze(a) -> int:
-    result, out = run_analyze(a.coco, a.images, a.run, a.previous, a.config, a.out)
+    result, out = run_analyze(a.coco, a.images, a.run, a.previous, a.config, a.out, a.coarse_masks)
     _print_result(result, out)
     return 0
 
@@ -56,10 +59,33 @@ def cmd_demo(a) -> int:
                                out=base / "run_A")
     res_b, out_b = run_analyze(data / "run_B/coco.json", data / "run_B/images", data / "run_B/run.json",
                                previous=out_a / "defects.json", out=base / "run_B")
-    for res, out in ((res_a, out_a), (res_b, out_b)):
-        _print_result(res, out)
-        print(f"  map: {out / 'unrolled.png'}   summary: {out / 'summary.txt'}")
+    print(f"Run A ({res_a.run_label}): {res_a.summary.status.value.upper()}  -> {out_a}/")
+    print()
+    print(story(res_b, out_b))
     return 0
+
+
+def story(result, out: Path) -> str:
+    """Short human-readable account of one analysed run (for the demo / pitch)."""
+    s = result.summary
+    since = f" ({result.previous.get('run_label')} → {result.run_label})" if result.previous else ""
+    lines = [f"=== Pipe {s.pipe_id}{since} ===", f"Status: {s.status.value.upper()}"]
+    worst = next((d for d in result.defects if d.status == s.status), None)
+    if worst is not None:
+        g = worst.geometry
+        where = f"{worst.distance_m:.1f} m" if worst.distance_m is not None else worst.best_frame
+        clock = f", {g.clock:g} o'clock" if g.clock is not None else ""
+        lines.append(f"Worst crack: {worst.defect_id} at {where}{clock}")
+        lines.append(f"  why: {worst.reason}")
+    if s.change_counts:
+        lines.append("What changed: " + ", ".join(f"{v} {k.replace('_', ' ')}" for k, v in s.change_counts.items() if v))
+    if s.unverified_stretches:
+        lines.append("Not verified: " + "; ".join(f"{u.from_m:.1f}–{u.to_m:.1f} m ({u.cause.replace('_', ' ')})"
+                                                  for u in s.unverified_stretches))
+    lines.append(f"Pipe map:   {out / 'unrolled.png'}")
+    lines.append(f"Frames:     {out / 'annotated'}/")
+    lines.append(f"Details:    {out / 'summary.txt'}, {out / 'defects.json'}")
+    return "\n".join(lines)
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -72,6 +98,8 @@ def build_parser() -> argparse.ArgumentParser:
     an.add_argument("--previous")
     an.add_argument("--config")
     an.add_argument("--out")
+    an.add_argument("--coarse-masks", action="store_true",
+                    help="masks are coarse hand-drawn polygons: switch off width and branching rules")
     an.set_defaults(func=cmd_analyze)
     fk = sub.add_parser("fake", help="write synthetic runs to data/fake")
     fk.add_argument("--out", default="data/fake")

@@ -19,18 +19,21 @@ def find_center(gray: np.ndarray, cfg: dict) -> tuple[tuple[float, float] | None
     n, labels, stats, cents = cv2.connectedComponentsWithStats(dark, 8)
     if n <= 1:
         return None, None, "pipe center not found: no dark blob"
-    i = 1 + int(np.argmax(stats[1:, cv2.CC_STAT_AREA]))
+    frac = pc["center_region_frac"] / 2
+    # largest dark blob whose centroid lies in the central region (ignores black text overlays in corners)
+    central = [j for j in range(1, n)
+               if abs(cents[j][0] - w / 2) <= frac * w and abs(cents[j][1] - h / 2) <= frac * h]
+    if not central:
+        return None, None, "pipe center not found: darkest blob not near the image centre"
+    i = max(central, key=lambda j: stats[j, cv2.CC_STAT_AREA])
     area = int(stats[i, cv2.CC_STAT_AREA])
     cx, cy = (float(v) for v in cents[i])
-    frac = pc["center_region_frac"] / 2
-    if abs(cx - w / 2) > frac * w or abs(cy - h / 2) > frac * h:
-        return None, None, "pipe center not found: darkest blob not near the image centre"
     share = area / (w * h)
     if not (pc["blob_area_min_frac"] <= share <= pc["blob_area_max_frac"]):
         return None, None, f"pipe center not found: dark blob area {share:.1%} outside expected range"
     blob = labels == i
     r = float(np.sqrt(area / np.pi))
-    rk = max(3, int(round(r)) | 1)
+    rk = max(3, int(round(r * pc["ring_width_rel"])) | 1)
     ring = cv2.dilate(blob.astype(np.uint8), cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (2 * rk + 1, 2 * rk + 1)))
     ring = ring.astype(bool) & ~blob
     contrast = float(blur[ring].mean() - blur[blob].mean()) if ring.any() else 0.0

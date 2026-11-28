@@ -9,7 +9,6 @@ import re
 
 from pipe_analysis.models import Defect, FiredRule, Status, ViewType, bump, max_status, rank
 
-CRACK_CLASSES = {"crack", "cracks"}
 CLOSEUP_NOTE = "; position on pipe unknown (close-up view)"
 
 
@@ -37,7 +36,7 @@ def _ladder_rules(d: Defect, cfg: dict) -> list[FiredRule]:
             fired.append(FiredRule(key, level, g.width_rel, r[key],
                                    f"relative width {g.width_rel:.3f} ≥ {r[key]} (approximate)"))
             break
-    if g.arms >= r["branch_arms_repair"]:
+    if r["use_branching_rules"] and g.arms >= r["branch_arms_repair"]:
         fired.append(FiredRule("branching_repair", Status.PLAN_REPAIR, g.arms, r["branch_arms_repair"],
                                f"branching crack with {g.arms} arms ≥ {r['branch_arms_repair']}"))
     if g.cluster_size >= r["cluster_repair"]:
@@ -50,11 +49,15 @@ def _ladder_rules(d: Defect, cfg: dict) -> list[FiredRule]:
     return fired
 
 
-def _escalations(d: Defect) -> list[FiredRule]:
+def is_crack(class_name: str, cfg: dict) -> bool:
+    return class_name.strip().lower() in {n.lower() for n in cfg["classes"]["crack_names"]}
+
+
+def _escalations(d: Defect, cfg: dict) -> list[FiredRule]:
     esc: list[FiredRule] = []
-    if d.class_name.lower() not in CRACK_CLASSES:
+    if not is_crack(d.class_name, cfg):
         esc.append(FiredRule("escalate_unknown_class", Status.ESCALATE, d.class_name, None,
-                             f"unknown defect class '{d.class_name}', needs human review"))
+                             f"'{d.class_name}' is not a crack: outside the crack rules, needs human review"))
     if d.view == ViewType.UNKNOWN:
         why = d.center_note or "view type unknown"
         esc.append(FiredRule("escalate_center", Status.ESCALATE, None, None,
@@ -78,14 +81,14 @@ def ok_reason(d: Defect, cfg: dict) -> str:
     r, g = cfg["rules"], d.geometry
     parts = []
     if d.view == ViewType.TUNNEL and g.span_deg is not None:
-        parts.append(f"span {g.span_deg:.0f}° < {r['span_monitor_deg']}°")
+        parts.append(f"span {round(g.span_deg, 1):g}° < {r['span_monitor_deg']}°")
     elif d.view == ViewType.CLOSE_UP:
         parts.append(f"length {g.length_rel:.2f} < {r['closeup_length_monitor']} of image")
     if r["use_width_rules"]:
         parts.append(f"width {g.width_rel:.3f} < {r['width_monitor']}")
     else:
         parts.append("width not assessed")
-    parts.append("no branching")
+    parts.append("no branching" if r["use_branching_rules"] else "branching not assessed")
     kind = "hairline crack" if r["use_width_rules"] else "small crack"
     return f"OK: {kind}, " + ", ".join(parts) + " — acceptable, no action"
 
@@ -101,7 +104,7 @@ def growth_bump_applies(d: Defect, cfg: dict) -> bool:
 
 def rate(d: Defect, cfg: dict) -> None:
     """Set d.status, d.reason and d.fired_rules (max of rules, then the growth bump)."""
-    esc = _escalations(d)
+    esc = _escalations(d, cfg)
     if esc:
         d.status, d.fired_rules, d.reason = Status.ESCALATE, esc, _join(Status.ESCALATE, esc)
     else:

@@ -11,7 +11,7 @@ REQUIRED: dict[str, set[str]] = {
     "quality": {"dark_mean", "blur_var"},
     "pipe_center": {
         "blur_kernel_frac", "dark_percentile", "center_region_frac",
-        "blob_area_min_frac", "blob_area_max_frac", "ring_contrast", "uniform_std_max",
+        "blob_area_min_frac", "blob_area_max_frac", "ring_width_rel", "ring_contrast", "uniform_std_max",
     },
     "geometry": {
         "min_mask_px", "cluster_gap_rel", "min_branch_px",
@@ -22,10 +22,11 @@ REQUIRED: dict[str, set[str]] = {
     "rules": {
         "span_monitor_deg", "span_repair_deg", "span_urgent_deg",
         "use_width_rules", "width_monitor", "width_repair", "width_urgent",
-        "branch_arms_repair", "cluster_repair", "growth_bump_pct",
+        "use_branching_rules", "branch_arms_repair", "cluster_repair", "growth_bump_pct",
         "closeup_length_monitor", "longitudinal_long_mm",
     },
     "compare": {"unchanged_pct"},
+    "classes": {"crack_names"},
 }
 
 

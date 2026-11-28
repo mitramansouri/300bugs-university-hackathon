@@ -47,3 +47,21 @@ def test_width_rules_can_be_disabled():
     d = defect(width_rel=0.3)
     rate(d, cfg)
     assert d.status == Status.OK and "width not assessed" in d.reason
+
+
+def test_class_names_from_config():
+    d = defect()
+    d.class_name = "Crack"  # case-insensitive
+    rate(d, CFG)
+    assert d.status == Status.OK
+    d.class_name = "Obstruction"
+    rate(d, CFG)
+    assert d.status == Status.ESCALATE and "not a crack" in d.reason
+
+
+def test_branching_rules_can_be_disabled():
+    cfg = copy.deepcopy(CFG)
+    cfg["rules"]["use_branching_rules"] = False
+    d = defect(arms=4)
+    rate(d, cfg)
+    assert d.status == Status.OK and "branching not assessed" in d.reason

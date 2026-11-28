@@ -251,19 +251,19 @@ good enough for the pitch.
 
 **Goal**: Scenario B on Mitra's images; final visuals.
 
-- [ ] T019 [US5] Put Mitra's images + COCO into `data/real/` (her `dataset/test/` with
+- [X] T019 [US5] Put Mitra's images + COCO into `data/real/` (her `dataset/test/` with
   `_annotations.coco.json` works; ground truth without a score is fine). Run
   `analyze --coco … --images …` in still-image mode and fix whatever crashes.
-- [ ] T020 [US5] Look at `data/real` annotated outputs and tune `[pipe_center]` / `[quality]`
+- [X] T020 [US5] Look at `data/real` annotated outputs and tune `[pipe_center]` / `[quality]`
   in `config/thresholds.toml` until tunnel / close-up detection is reasonable on the real
   images. Note what works and what doesn't in `data/real/NOTES.md`; these notes are pitch
   material for "honest limits".
-- [ ] T021 [P] Add a `demo` printout and write `README.md`.
+- [X] T021 [P] Add a `demo` printout and write `README.md`.
   - The `demo` printout is a short human-readable story: pipe status, the worst crack, what
     changed, and the paths to the images.
   - `pipe-analysis/README.md`: what it does in 3 lines, setup, `demo`, real-data command, and
     where the thresholds live.
-- [ ] T022 Final check: run `pytest` and `python -m pipe_analysis demo` from clean
+- [X] T022 Final check: run `pytest` and `python -m pipe_analysis demo` from clean
   (`rm -rf data/fake out`), then open `unrolled.png` and the annotated frames and confirm that
   both demo scenarios look right.
 

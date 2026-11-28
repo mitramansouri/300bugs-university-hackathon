@@ -8,11 +8,12 @@ blur_var = 60             # ASSUMPTION: variance of Laplacian (image resized to 
 
 [pipe_center]
 blur_kernel_frac = 0.1    # ASSUMPTION: Gaussian blur kernel = 10% of image width before looking for the dark far end (R6)
-dark_percentile = 5       # ASSUMPTION: darkest 5% of blurred pixels form the far-end candidate blob (R6)
+dark_percentile = 2       # ASSUMPTION: darkest 2% of blurred pixels form the far-end blob (R6). Tuned on 18 Roboflow frames: 5% merged with dark debris at the pipe bottom and pulled the centre down
 center_region_frac = 0.6  # ASSUMPTION: blob centroid must lie in the central 60% of the image (R6)
 blob_area_min_frac = 0.002  # ASSUMPTION: blob area >= 0.2% of the image (R6)
 blob_area_max_frac = 0.15   # ASSUMPTION: blob area <= 15% of the image (R6)
-ring_contrast = 25        # ASSUMPTION: ring around blob must be >= 25 grey levels brighter than the blob (R6)
+ring_width_rel = 2.0      # ASSUMPTION: contrast ring extends 2 blob radii around the blob (1 radius was too close to the far end on real frames)
+ring_contrast = 25       # ASSUMPTION: ring around blob must be >= 25 grey levels brighter than the blob (R6)
 uniform_std_max = 30      # ASSUMPTION: heavily blurred image with std below this counts as "roughly uniform" -> close-up candidate
 
 [geometry]
@@ -40,11 +41,15 @@ use_width_rules = true    # ASSUMPTION: set false for coarse hand-drawn polygons
 width_monitor = 0.01     # ASSUMPTION: relative width >= 0.01 -> monitor (R12)
 width_repair = 0.03       # ASSUMPTION: relative width >= 0.03 -> plan_repair (R12)
 width_urgent = 0.06       # ASSUMPTION: relative width >= 0.06 -> urgent (R12)
-branch_arms_repair = 3    # ASSUMPTION: >= 3 skeleton arms (branching crack) -> plan_repair (R12)
+use_branching_rules = true  # ASSUMPTION: set false for coarse polygons (their skeletons grow false branches); `analyze --coarse-masks` turns this and use_width_rules off
+branch_arms_repair = 3   # ASSUMPTION: >= 3 skeleton arms (branching crack) -> plan_repair (R12)
 cluster_repair = 3        # ASSUMPTION: >= 3 cracks close together -> plan_repair (R12)
 growth_bump_pct = 20      # ASSUMPTION: growth >= 20% since previous run raises status one level (R12)
 closeup_length_monitor = 0.25  # ASSUMPTION: close-up crack longer than 25% of image diagonal -> monitor (R12)
 longitudinal_long_mm = 1000    # ASSUMPTION: longitudinal crack >= 1000 mm (when known) -> plan_repair (R12)
+
+[classes]
+crack_names = ["crack", "cracks"]  # ASSUMPTION: COCO category names (case-insensitive) rated by the crack rules; every other class (e.g. Obstruction, Joint Displacement) is escalated for human review
 
 [compare]
 unchanged_pct = 10        # ASSUMPTION: |growth| < 10% -> "unchanged" (R14)

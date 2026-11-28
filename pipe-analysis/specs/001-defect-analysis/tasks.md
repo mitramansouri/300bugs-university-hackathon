@@ -50,7 +50,7 @@ chain must work (Constitution I).
 
 ### Phase 1: Setup
 
-- [ ] T001 Create the package skeleton.
+- [X] T001 Create the package skeleton.
   - `pipe_analysis/__init__.py` with `__version__ = "0.1.0"`.
   - `pipe_analysis/__main__.py`, which calls `cli.main()`.
   - Empty modules: `cli.py`, `config.py`, `models.py`, `io_input.py`, `masks.py`, `quality.py`,
@@ -58,7 +58,7 @@ chain must work (Constitution I).
     `summary.py`, `render.py`, `io_output.py`, `pipeline.py`, `fake.py`.
   - Folders `tests/` and `data/real/`.
   - `pytest.ini`.
-- [ ] T002 [P] Write `config/thresholds.toml`.
+- [X] T002 [P] Write `config/thresholds.toml`.
   - Use the groups and starting values from research R5–R14.
   - Every line carries a `# ASSUMPTION` comment.
   - It must contain at least:
@@ -78,14 +78,14 @@ chain must work (Constitution I).
 
 ### Phase 2: Core (simple versions)
 
-- [ ] T003 [US1] Implement `pipe_analysis/models.py` and `pipe_analysis/config.py`.
+- [X] T003 [US1] Implement `pipe_analysis/models.py` and `pipe_analysis/config.py`.
   - Dataclasses and enums with the field names from data-model.md (`Frame`, `Observation`,
     `Geometry`, `Defect`, `Change`, `UnverifiedStretch` and `PipeSummary`; `Status` and the
     others). Keep validation light.
   - Status ladder helper per data-model.md `Defect.status`: `ok < monitor < plan_repair <
     urgent`, with `escalate` separate.
   - `load_config()` via `tomllib`.
-- [ ] T004 [P] [US1] Implement the fake data generator in `pipe_analysis/fake.py`.
+- [X] T004 [P] [US1] Implement the fake data generator in `pipe_analysis/fake.py`.
   - **Image style**: synthetic 640×480 tunnel images, i.e. a radial brightness gradient with a
     dark far-end blob near the centre (slightly jittered), plus noise.
   - **Crack shapes**: arc crack (circumferential), radial crack (longitudinal) and Y crack
@@ -105,14 +105,14 @@ chain must work (Constitution I).
     approaches. Draw it larger on closer frames.
   - Write `data/fake/run_A/` and `run_B/`, each with `images/*.png`, `coco.json` and `run.json`
     (format: `contracts/run.schema.json`).
-- [ ] T005 [P] [US1] Implement `pipe_analysis/masks.py`: COCO polygon → binary mask
+- [X] T005 [P] [US1] Implement `pipe_analysis/masks.py`: COCO polygon → binary mask
   (`cv2.fillPoly`). Skip polygons with < 3 points and record a warning. Compressed RLE gives a
   clear error asking for polygons.
-- [ ] T006 [US1] Implement input loading in `pipe_analysis/io_input.py`.
+- [X] T006 [US1] Implement input loading in `pipe_analysis/io_input.py`.
   - Load `coco.json` and, optionally, `run.json`, joined by `file_name`.
   - Mode `run` if `run.json` is given, else `still_images`.
   - Missing required fields → clear message and exit 2.
-- [ ] T007 [P] [US1] Implement `pipe_analysis/quality.py` and `pipe_analysis/pipe_center.py`.
+- [X] T007 [P] [US1] Implement `pipe_analysis/quality.py` and `pipe_analysis/pipe_center.py`.
   - **Quality**: `too_dark` / `blurred` / `unknown` / `usable` (research R5).
   - **Pipe centre**: blur, then take the darkest-percentile blob, and check its position, area
     and ring contrast (research R6).
@@ -123,7 +123,7 @@ chain must work (Constitution I).
     - otherwise `unknown`.
   - In run mode a frame is expected to be `tunnel`, so a missing centre gives `unknown`, never
     `close_up` (Codex #2).
-- [ ] T008 [US1] Implement `pipe_analysis/geometry.py` with simple measurements.
+- [X] T008 [US1] Implement `pipe_analysis/geometry.py` with simple measurements.
   - **Tunnel only**:
     - clock and span by the largest-angular-gap method (research R7, wrap-around safe);
     - orientation by arc vs radial extent (research R8).
@@ -134,7 +134,7 @@ chain must work (Constitution I).
     - arms = skeleton endpoints;
     - cluster_size = cracks in the same frame within `cluster_gap_rel`.
   - `length_mm` = span × diameter / 2 for tunnel views when the diameter is known.
-- [ ] T009 [US1] Implement `pipe_analysis/rules.py`.
+- [X] T009 [US1] Implement `pipe_analysis/rules.py`.
   - Max-of-rules over the research R12 table: span, longitudinal, width, branching, cluster,
     close-up length.
   - **OK**: no rule fires and the crack is seen on a usable frame. Reason:
@@ -148,17 +148,17 @@ chain must work (Constitution I).
 
 ### Phase 3: Glue + output
 
-- [ ] T010 [US1] Implement `pipe_analysis/pipeline.py`, wiring load → quality/view →
+- [X] T010 [US1] Implement `pipe_analysis/pipeline.py`, wiring load → quality/view →
   geometry → defects → rules → summary → outputs.
   - In still-image mode, one defect per observation.
   - In run mode, for now, one defect per observation **until T013** replaces this with merging.
-- [ ] T011 [US1] Implement output.
+- [X] T011 [US1] Implement output.
   - `pipe_analysis/io_output.py` writes `defects.json` per `contracts/defects.schema.json`:
     `schema_version` "1.0", the `pipe` block, `defects`, `frames`, `limitations` and
     `config_used`. `model_score_note` = "raw model score, not a probability".
   - `pipe_analysis/render.py` → `write_summary_txt()` writes the pipe status + reason, then one
     line per defect (id, metres, clock, size, status, reason).
-- [ ] T012 [US1] Implement `pipe_analysis/cli.py` with three commands.
+- [X] T012 [US1] Implement `pipe_analysis/cli.py` with three commands.
   - `analyze`: `--coco`, `--images`, `--run`, `--previous`, `--out`, as in `contracts/cli.md`.
   - `fake`: writes `data/fake/`.
   - `demo`: runs `fake`, then `analyze` on A, then `analyze` on B with `--previous` A's

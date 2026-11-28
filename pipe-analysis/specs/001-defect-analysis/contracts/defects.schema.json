@@ -1,0 +1,174 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "pipe-analysis/defects.schema.json",
+  "title": "Defect analysis output (defects.json)",
+  "description": "Output for the UI. Every status has a reason. model_score is a raw model score, not a probability. Readers must ignore unknown fields.",
+  "type": "object",
+  "required": ["schema_version", "generated_by", "mode", "pipe", "defects", "frames", "limitations", "config_used"],
+  "$defs": {
+    "status": { "enum": ["ok", "monitor", "plan_repair", "urgent", "escalate"] },
+    "nullable_number": { "type": ["number", "null"] },
+    "fired_rule": {
+      "type": "object",
+      "required": ["rule_id", "level", "text"],
+      "properties": {
+        "rule_id": { "type": "string" },
+        "level": { "$ref": "#/$defs/status" },
+        "value": { "type": ["number", "string", "null"] },
+        "threshold": { "type": ["number", "string", "null"] },
+        "text": { "type": "string" }
+      }
+    },
+    "geometry": {
+      "type": "object",
+      "required": ["length_px", "length_rel", "width_px_median", "width_px_max", "width_rel", "width_approximate", "arms", "branch_points", "cluster_size", "image_orientation"],
+      "properties": {
+        "clock": { "$ref": "#/$defs/nullable_number" },
+        "clock_from": { "$ref": "#/$defs/nullable_number" },
+        "clock_to": { "$ref": "#/$defs/nullable_number" },
+        "clock_note": { "type": ["string", "null"] },
+        "span_deg": { "$ref": "#/$defs/nullable_number" },
+        "orientation": { "enum": ["longitudinal", "circumferential", "mixed", null] },
+        "orientation_note": { "type": ["string", "null"] },
+        "image_orientation": { "enum": ["horizontal", "vertical", "diagonal"] },
+        "length_px": { "type": "number" },
+        "length_rel": { "type": "number" },
+        "length_mm": { "$ref": "#/$defs/nullable_number" },
+        "length_mm_note": { "type": ["string", "null"] },
+        "width_px_median": { "type": "number" },
+        "width_px_max": { "type": "number" },
+        "width_rel": { "type": "number" },
+        "width_approximate": { "const": true },
+        "arms": { "type": "integer", "minimum": 0 },
+        "branch_points": { "type": "integer", "minimum": 0 },
+        "cluster_size": { "type": "integer", "minimum": 1 }
+      }
+    },
+    "change": {
+      "type": ["object", "null"],
+      "required": ["label", "text"],
+      "properties": {
+        "label": { "enum": ["new", "grown", "unchanged", "shrunk", "not_found", "not_verified_this_run"] },
+        "previous_defect_id": { "type": ["string", "null"] },
+        "measure": { "enum": ["length_mm", "span_deg", "length_px", null] },
+        "previous_value": { "$ref": "#/$defs/nullable_number" },
+        "current_value": { "$ref": "#/$defs/nullable_number" },
+        "growth_pct": { "$ref": "#/$defs/nullable_number" },
+        "text": { "type": "string" }
+      }
+    }
+  },
+  "properties": {
+    "schema_version": { "const": "1.0" },
+    "generated_by": { "type": "string", "description": "e.g. pipe_analysis 0.1.0" },
+    "mode": { "enum": ["still_images", "run"] },
+    "run_label": { "type": ["string", "null"] },
+    "previous_run_label": { "type": ["string", "null"] },
+    "pipe": {
+      "type": "object",
+      "required": ["pipe_id", "status", "reason", "defect_counts", "frames_total", "frames_usable", "unverified_stretches"],
+      "properties": {
+        "pipe_id": { "type": "string" },
+        "status": { "$ref": "#/$defs/status" },
+        "reason": { "type": "string", "minLength": 1 },
+        "defect_counts": {
+          "type": "object",
+          "required": ["ok", "monitor", "plan_repair", "urgent", "escalate"],
+          "additionalProperties": { "type": "integer" }
+        },
+        "diameter_mm": { "$ref": "#/$defs/nullable_number" },
+        "pipe_extent_m": { "type": ["array", "null"], "items": { "type": "number" }, "minItems": 2, "maxItems": 2 },
+        "verified_length_m": { "$ref": "#/$defs/nullable_number" },
+        "unverified_length_m": { "$ref": "#/$defs/nullable_number" },
+        "unverified_share": { "$ref": "#/$defs/nullable_number" },
+        "unverified_stretches": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["from_m", "to_m", "length_m", "cause"],
+            "properties": {
+              "from_m": { "type": "number" },
+              "to_m": { "type": "number" },
+              "length_m": { "type": "number" },
+              "cause": { "enum": ["no_frames", "too_dark", "blurred", "quality_unknown", "pipe_center_not_found", "no_distance"] },
+              "frame_count": { "type": "integer" }
+            }
+          }
+        },
+        "change_counts": { "type": ["object", "null"], "additionalProperties": { "type": "integer" } },
+        "frames_total": { "type": "integer" },
+        "frames_usable": { "type": "integer" }
+      }
+    },
+    "defects": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["defect_id", "class_name", "status", "reason", "fired_rules", "best_frame", "observation_count", "view", "geometry", "model_score", "model_score_note", "distance_m", "distance_note"],
+        "properties": {
+          "defect_id": { "type": "string", "pattern": "^D-[0-9]{3,}$" },
+          "class_name": { "type": "string" },
+          "status": { "$ref": "#/$defs/status" },
+          "reason": { "type": "string", "minLength": 1 },
+          "fired_rules": { "type": "array", "items": { "$ref": "#/$defs/fired_rule" } },
+          "distance_m": { "$ref": "#/$defs/nullable_number" },
+          "distance_note": { "type": "string" },
+          "seen_from_m": { "$ref": "#/$defs/nullable_number" },
+          "seen_to_m": { "$ref": "#/$defs/nullable_number" },
+          "best_frame": { "type": "string" },
+          "annotated_image": { "type": ["string", "null"], "description": "relative path inside output folder" },
+          "observation_count": { "type": "integer", "minimum": 1 },
+          "observation_ids": { "type": "array", "items": { "type": "string" } },
+          "view": { "enum": ["tunnel", "close_up", "unknown"] },
+          "geometry": { "$ref": "#/$defs/geometry" },
+          "model_score": { "$ref": "#/$defs/nullable_number" },
+          "model_score_note": { "const": "raw model score, not a probability" },
+          "change": { "$ref": "#/$defs/change" }
+        }
+      }
+    },
+    "previous_only": {
+      "type": "array",
+      "description": "Defects from the previous run with no match in this run",
+      "items": {
+        "type": "object",
+        "required": ["previous_defect_id", "label", "text"],
+        "properties": {
+          "previous_defect_id": { "type": "string" },
+          "distance_m": { "$ref": "#/$defs/nullable_number" },
+          "clock": { "$ref": "#/$defs/nullable_number" },
+          "label": { "enum": ["not_found", "not_verified_this_run"] },
+          "text": { "type": "string" }
+        }
+      }
+    },
+    "frames": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["frame_id", "quality", "quality_reason", "view"],
+        "properties": {
+          "frame_id": { "type": "string" },
+          "distance_m": { "$ref": "#/$defs/nullable_number" },
+          "quality": { "enum": ["usable", "too_dark", "blurred", "unknown"] },
+          "quality_reason": { "type": "string" },
+          "view": { "enum": ["tunnel", "close_up", "unknown"] },
+          "view_source": { "enum": ["input", "detected"] },
+          "center_xy": { "type": ["array", "null"], "items": { "type": "number" } },
+          "center_note": { "type": ["string", "null"] }
+        }
+      }
+    },
+    "artifacts": {
+      "type": "object",
+      "properties": {
+        "unrolled_png": { "type": ["string", "null"] },
+        "summary_txt": { "type": "string" },
+        "annotated_dir": { "type": "string" }
+      }
+    },
+    "limitations": { "type": "array", "items": { "type": "string" }, "minItems": 1 },
+    "config_used": { "type": "object", "description": "Echo of thresholds.toml values used for this output" }
+  },
+  "additionalProperties": true
+}

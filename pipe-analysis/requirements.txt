@@ -1,0 +1,4 @@
+# Runtime dependencies (Constitution V: Python 3.11 + numpy, opencv, matplotlib)
+numpy>=1.26,<3
+opencv-python>=4.9,<5
+matplotlib>=3.8,<4

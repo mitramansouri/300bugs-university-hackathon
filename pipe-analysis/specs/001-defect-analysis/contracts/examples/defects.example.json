@@ -1,0 +1,105 @@
+{
+  "schema_version": "1.0",
+  "generated_by": "pipe_analysis 0.1.0",
+  "mode": "run",
+  "run_label": "2026",
+  "previous_run_label": "2025",
+  "pipe": {
+    "pipe_id": "PIPE-DEMO-01",
+    "status": "urgent",
+    "reason": "URGENT: D-002 circumferential crack grew 25% (span 100° → 125°) and spans ≥ 90°; 2 m (10%) of pipe unverified (too dark, 17–19 m)",
+    "defect_counts": { "ok": 1, "monitor": 1, "plan_repair": 1, "urgent": 1, "escalate": 0 },
+    "diameter_mm": 300,
+    "pipe_extent_m": [0.0, 20.5],
+    "verified_length_m": 18.5,
+    "unverified_length_m": 2.0,
+    "unverified_share": 0.098,
+    "unverified_stretches": [
+      { "from_m": 17.0, "to_m": 19.0, "length_m": 2.0, "cause": "too_dark", "frame_count": 8 }
+    ],
+    "change_counts": { "new": 1, "grown": 1, "unchanged": 2, "shrunk": 0, "not_found": 1, "not_verified_this_run": 0 },
+    "frames_total": 82,
+    "frames_usable": 74
+  },
+  "defects": [
+    {
+      "defect_id": "D-002",
+      "class_name": "crack",
+      "status": "urgent",
+      "reason": "URGENT: circumferential crack spanning 125° ≥ 90° (plan repair), raised one level: grown 25% since 2025 (span 100° → 125°)",
+      "fired_rules": [
+        { "rule_id": "span_repair", "level": "plan_repair", "value": 125.0, "threshold": 90, "text": "circumferential crack spanning 125° ≥ 90°" },
+        { "rule_id": "growth_bump", "level": "urgent", "value": 25.0, "threshold": 20, "text": "grown 25% ≥ 20% since previous inspection" }
+      ],
+      "distance_m": 7.0,
+      "distance_note": "camera position at best frame (crack is slightly ahead)",
+      "seen_from_m": 6.25,
+      "seen_to_m": 7.0,
+      "best_frame": "B_frame_0028.png",
+      "annotated_image": "annotated/B_frame_0028.png",
+      "observation_count": 4,
+      "observation_ids": ["B_frame_0025.png#11", "B_frame_0026.png#12", "B_frame_0027.png#13", "B_frame_0028.png#14"],
+      "view": "tunnel",
+      "geometry": {
+        "clock": 3.0, "clock_from": 1.0, "clock_to": 5.0, "clock_note": null,
+        "span_deg": 125.0,
+        "orientation": "circumferential", "orientation_note": null,
+        "image_orientation": "vertical",
+        "length_px": 310.4, "length_rel": 0.39,
+        "length_mm": 327.2, "length_mm_note": "circumferential length from span and 300 mm diameter",
+        "width_px_median": 3.1, "width_px_max": 4.0, "width_rel": 0.021, "width_approximate": true,
+        "arms": 2, "branch_points": 0, "cluster_size": 1
+      },
+      "model_score": 0.88,
+      "model_score_note": "raw model score, not a probability",
+      "change": {
+        "label": "grown", "previous_defect_id": "D-002", "measure": "length_mm",
+        "previous_value": 261.8, "current_value": 327.2, "growth_pct": 25.0,
+        "text": "grown by 25% (length 262 mm → 327 mm)"
+      }
+    },
+    {
+      "defect_id": "D-001",
+      "class_name": "crack",
+      "status": "ok",
+      "reason": "OK: hairline crack, span 14° < 30°, width 0.004 < 0.01, no branching — acceptable, no action",
+      "fired_rules": [],
+      "distance_m": 3.0,
+      "distance_note": "camera position at best frame (crack is slightly ahead)",
+      "seen_from_m": 2.5, "seen_to_m": 3.0,
+      "best_frame": "B_frame_0012.png",
+      "annotated_image": "annotated/B_frame_0012.png",
+      "observation_count": 3,
+      "observation_ids": ["B_frame_0010.png#3", "B_frame_0011.png#4", "B_frame_0012.png#5"],
+      "view": "tunnel",
+      "geometry": {
+        "clock": 10.0, "clock_from": 9.5, "clock_to": 10.5, "clock_note": null,
+        "span_deg": 14.0, "orientation": "circumferential", "orientation_note": null,
+        "image_orientation": "diagonal",
+        "length_px": 41.0, "length_rel": 0.05,
+        "length_mm": 36.7, "length_mm_note": "circumferential length from span and 300 mm diameter",
+        "width_px_median": 1.0, "width_px_max": 1.4, "width_rel": 0.004, "width_approximate": true,
+        "arms": 2, "branch_points": 0, "cluster_size": 1
+      },
+      "model_score": 0.61,
+      "model_score_note": "raw model score, not a probability",
+      "change": { "label": "unchanged", "previous_defect_id": "D-001", "measure": "length_mm", "previous_value": 35.9, "current_value": 36.7, "growth_pct": 2.2, "text": "unchanged (length 36 mm → 37 mm)" }
+    }
+  ],
+  "previous_only": [
+    { "previous_defect_id": "D-004", "distance_m": 16.0, "clock": 6.0, "label": "not_found", "text": "not found in this run although 16.0 m was inspected with usable frames" }
+  ],
+  "frames": [
+    { "frame_id": "B_frame_0012.png", "distance_m": 3.0, "quality": "usable", "quality_reason": "ok", "view": "tunnel", "view_source": "detected", "center_xy": [322.0, 236.5], "center_note": null },
+    { "frame_id": "B_frame_0070.png", "distance_m": 17.5, "quality": "too_dark", "quality_reason": "mean brightness 18 < 40", "view": "unknown", "view_source": "detected", "center_xy": null, "center_note": "frame too dark" }
+  ],
+  "artifacts": { "unrolled_png": "unrolled.png", "summary_txt": "summary.txt", "annotated_dir": "annotated" },
+  "limitations": [
+    "All thresholds are the team's own assumptions (see config_used), not a certified standard.",
+    "Crack width is approximate (from mask pixels); not converted to mm due to perspective.",
+    "Defect distance is the camera position at the best frame; the crack itself is slightly ahead.",
+    "Clock positions assume image up = pipe top (no camera roll).",
+    "Model trained on ~20 labelled images; missed cracks are possible."
+  ],
+  "config_used": { "rules": { "span_monitor_deg": 30, "span_repair_deg": 90, "span_urgent_deg": 180, "growth_bump_pct": 20 }, "coverage": { "unverified_escalate_share": 0.2 } }
+}

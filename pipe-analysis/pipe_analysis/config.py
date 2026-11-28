@@ -21,7 +21,7 @@ REQUIRED: dict[str, set[str]] = {
     "coverage": {"frame_coverage_m", "min_gap_m", "unverified_escalate_share"},
     "rules": {
         "span_monitor_deg", "span_repair_deg", "span_urgent_deg",
-        "width_monitor", "width_repair", "width_urgent",
+        "use_width_rules", "width_monitor", "width_repair", "width_urgent",
         "branch_arms_repair", "cluster_repair", "growth_bump_pct",
         "closeup_length_monitor", "longitudinal_long_mm",
     },

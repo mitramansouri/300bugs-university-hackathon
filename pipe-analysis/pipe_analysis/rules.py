@@ -5,7 +5,9 @@ Every status comes with a one-line reason built from rule id, value and threshol
 
 from __future__ import annotations
 
-from pipe_analysis.models import Defect, FiredRule, Status, ViewType, max_status, rank
+import re
+
+from pipe_analysis.models import Defect, FiredRule, Status, ViewType, bump, max_status, rank
 
 CRACK_CLASSES = {"crack", "cracks"}
 CLOSEUP_NOTE = "; position on pipe unknown (close-up view)"
@@ -31,7 +33,7 @@ def _ladder_rules(d: Defect, cfg: dict) -> list[FiredRule]:
                                        f"longitudinal crack {g.length_mm:.0f} mm ≥ {r['longitudinal_long_mm']} mm"))
     for key, level in (("width_urgent", Status.URGENT), ("width_repair", Status.PLAN_REPAIR),
                        ("width_monitor", Status.MONITOR)):
-        if g.width_rel >= r[key]:
+        if r["use_width_rules"] and g.width_rel >= r[key]:
             fired.append(FiredRule(key, level, g.width_rel, r[key],
                                    f"relative width {g.width_rel:.3f} ≥ {r[key]} (approximate)"))
             break
@@ -64,8 +66,11 @@ def _escalations(d: Defect) -> list[FiredRule]:
 
 
 def _join(level: Status, rules: list[FiredRule]) -> str:
-    shown = "; ".join(fr.text for fr in rules[:2])
-    more = f" (+{len(rules) - 2} more)" if len(rules) > 2 else ""
+    """Show the rules that produced `level` (at most 2); count the rest as '(+N more)'."""
+    top = [fr for fr in rules if fr.level == level] or rules
+    shown = "; ".join(fr.text for fr in top[:2])
+    rest = len(rules) - min(len(top), 2)
+    more = f" (+{rest} more)" if rest > 0 else ""
     return f"{level.value.upper()}: {shown}{more}"
 
 
@@ -76,24 +81,45 @@ def ok_reason(d: Defect, cfg: dict) -> str:
         parts.append(f"span {g.span_deg:.0f}° < {r['span_monitor_deg']}°")
     elif d.view == ViewType.CLOSE_UP:
         parts.append(f"length {g.length_rel:.2f} < {r['closeup_length_monitor']} of image")
-    parts.append(f"width {g.width_rel:.3f} < {r['width_monitor']}")
+    if r["use_width_rules"]:
+        parts.append(f"width {g.width_rel:.3f} < {r['width_monitor']}")
+    else:
+        parts.append("width not assessed")
     parts.append("no branching")
-    return "OK: hairline crack, " + ", ".join(parts) + " — acceptable, no action"
+    kind = "hairline crack" if r["use_width_rules"] else "small crack"
+    return f"OK: {kind}, " + ", ".join(parts) + " — acceptable, no action"
 
 
-def rate(d: Defect, cfg: dict, extra: list[FiredRule] | None = None) -> None:
-    """Set d.status, d.reason and d.fired_rules. `extra` = already-decided rules (e.g. growth bump)."""
+def growth_bump_applies(d: Defect, cfg: dict) -> bool:
+    """Growth >= growth_bump_pct since the previous run, measured on span/circumferential length
+    (never on longitudinal cracks), and only when the previous value is > 0."""
+    c = d.change
+    return (c is not None and c.label == "grown" and c.measure in ("span_deg", "length_mm")
+            and (c.previous_value or 0) > 0 and c.growth_pct is not None
+            and c.growth_pct >= cfg["rules"]["growth_bump_pct"])
+
+
+def rate(d: Defect, cfg: dict) -> None:
+    """Set d.status, d.reason and d.fired_rules (max of rules, then the growth bump)."""
     esc = _escalations(d)
     if esc:
         d.status, d.fired_rules, d.reason = Status.ESCALATE, esc, _join(Status.ESCALATE, esc)
     else:
-        fired = _ladder_rules(d, cfg) + list(extra or [])
-        fired.sort(key=lambda fr: -rank(fr.level))
+        fired = sorted(_ladder_rules(d, cfg), key=lambda fr: -rank(fr.level))
         d.fired_rules = fired
         if not fired:
             d.status, d.reason = Status.OK, ok_reason(d, cfg)
         else:
             d.status = max_status([fr.level for fr in fired])
             d.reason = _join(d.status, fired)
+        if growth_bump_applies(d, cfg):
+            base, new = d.status, bump(d.status)
+            thr = cfg["rules"]["growth_bump_pct"]
+            d.fired_rules.insert(0, FiredRule("growth_bump", new, d.change.growth_pct, thr,
+                                              f"grown {d.change.growth_pct:.0f}% ≥ {thr}% since previous inspection"))
+            base_core = re.sub(r" \(\+\d+ more\)", "", d.reason.split(": ", 1)[1].split(" — ")[0])
+            d.status = new
+            d.reason = (f"{new.value.upper()}: {base_core} ({base.value.replace('_', ' ')}), "
+                        f"raised one level: {d.change.text}")
     if d.view == ViewType.CLOSE_UP:
         d.reason += CLOSEUP_NOTE

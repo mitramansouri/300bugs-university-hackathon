@@ -36,7 +36,8 @@ unverified_escalate_share = 0.20  # ASSUMPTION (clarification Q4): > 20% unverif
 span_monitor_deg = 30     # ASSUMPTION: circumferential span >= 30 deg -> monitor (R12)
 span_repair_deg = 90      # ASSUMPTION: span >= 90 deg -> plan_repair (R12)
 span_urgent_deg = 180     # ASSUMPTION: span >= 180 deg -> urgent (R12)
-width_monitor = 0.01      # ASSUMPTION: relative width >= 0.01 -> monitor (R12)
+use_width_rules = true    # ASSUMPTION: set false for coarse hand-drawn polygons (e.g. Roboflow labels) where mask width is meaningless
+width_monitor = 0.01     # ASSUMPTION: relative width >= 0.01 -> monitor (R12)
 width_repair = 0.03       # ASSUMPTION: relative width >= 0.03 -> plan_repair (R12)
 width_urgent = 0.06       # ASSUMPTION: relative width >= 0.06 -> urgent (R12)
 branch_arms_repair = 3    # ASSUMPTION: >= 3 skeleton arms (branching crack) -> plan_repair (R12)

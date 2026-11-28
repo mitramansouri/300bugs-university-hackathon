@@ -4,7 +4,8 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field
 
-from pipe_analysis import geometry, io_input, masks, pipe_center, quality, rules, summary
+from pipe_analysis import (compare, coverage, geometry, io_input, masks, merge, pipe_center, quality,
+                           rules, summary)
 from pipe_analysis.models import Defect, Frame, FrameQuality, Mode, Observation, PipeSummary
 
 
@@ -21,6 +22,7 @@ class Result:
     cfg: dict
     previous: dict | None = None
     warnings: list[str] = field(default_factory=list)
+    previous_only: list[dict] = field(default_factory=list)
 
 
 def observe_frame(frame: Frame, anns: list[dict], categories: dict[int, str], mode: Mode,
@@ -62,7 +64,7 @@ def defect_from_observation(o: Observation, frame: Frame, mode: Mode) -> Defect:
         defect_id="", class_name=o.class_name, best_frame=o.frame_id, view=frame.view,
         geometry=o.geometry, observation_ids=[o.obs_id], model_score=o.model_score,
         usable=frame.quality == FrameQuality.USABLE, best_quality=frame.quality.value,
-        center_note=frame.center_note,
+        center_note=frame.center_note, best_obs=o,
     )
     if mode == Mode.RUN and frame.distance_m is not None:
         d.distance_m = d.seen_from_m = d.seen_to_m = frame.distance_m
@@ -85,14 +87,20 @@ def analyze(coco_path, images_dir, run_path=None, previous_path=None, cfg: dict 
         observations += observe_frame(f, inp.anns_by_image.get(f.image_id, []), inp.categories,
                                       inp.mode, diameter, cfg, warnings)
 
-    # Round 1: one defect per observation (merging across frames comes with merge.py, T013).
-    defects = [defect_from_observation(o, frame_by_id[o.frame_id], inp.mode) for o in observations]
+    cov, previous_only, change_counts = None, [], None
     if inp.mode == Mode.RUN:
+        defects = merge.merge_observations(observations, frame_by_id, cfg)
         defects.sort(key=lambda d: (d.distance_m is None, d.distance_m or 0.0, d.best_frame))
+        cov = coverage.compute_coverage(inp.frames, cfg, inp.run_meta.get("pipe_length_m"))
+    else:
+        defects = [defect_from_observation(o, frame_by_id[o.frame_id], inp.mode) for o in observations]
     for i, d in enumerate(defects, 1):
         d.defect_id = f"D-{i:03d}"
+    if previous is not None and inp.mode == Mode.RUN:
+        previous_only, change_counts = compare.compare(defects, previous, cov, cfg)  # before rating
+    for d in defects:
         rules.rate(d, cfg)
 
-    summ = summary.build_summary(defects, inp.frames, inp.mode, pipe_id, diameter)
+    summ = summary.build_summary(defects, inp.frames, inp.mode, pipe_id, cfg, diameter, cov, change_counts)
     return Result(inp.mode, pipe_id, inp.run_label, inp.run_meta, inp.frames, observations, defects,
-                  summ, cfg, previous, warnings)
+                  summ, cfg, previous, warnings, previous_only)

@@ -48,7 +48,7 @@
       "type": ["object", "null"],
       "required": ["label", "text"],
       "properties": {
-        "label": { "enum": ["new", "grown", "unchanged", "shrunk", "not_found", "not_verified_this_run"] },
+        "label": { "enum": ["new", "grown", "unchanged", "shrunk", "not_found", "not_verified_this_run", null], "description": "null = not compared (close-up or position unknown)" },
         "previous_defect_id": { "type": ["string", "null"] },
         "measure": { "enum": ["length_mm", "span_deg", "length_px", null] },
         "previous_value": { "$ref": "#/$defs/nullable_number" },

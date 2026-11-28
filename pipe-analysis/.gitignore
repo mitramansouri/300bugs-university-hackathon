@@ -16,3 +16,7 @@ __pycache__/
 
 # macOS
 .DS_Store
+
+# Roboflow dataset downloads (CC BY 4.0, not ours to commit)
+/Annotation.v1i.coco/
+/Annotation.v1i.coco.zip

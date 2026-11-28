@@ -159,6 +159,7 @@ class Defect:
     best_quality: str = "usable"
     center_note: str | None = None
     annotated_image: str | None = None
+    best_obs: Observation | None = field(default=None, repr=False)  # internal, not serialised
 
     @property
     def observation_count(self) -> int:

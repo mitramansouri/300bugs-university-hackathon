@@ -174,7 +174,7 @@ outputs. The results can be rough.
 **Goal**: one crack is one defect; there is coverage and change detection; and the map looks
 good enough for the pitch.
 
-- [ ] T013 [US2] Implement `pipe_analysis/merge.py` and use it in run mode.
+- [X] T013 [US2] Implement `pipe_analysis/merge.py` and use it in run mode.
   - Process observations in distance order.
   - An observation joins a defect if the distance gap is ≤ `merge_distance_m` **and** either
     (a) the clock arcs overlap or (b) the circular distance between the arc centres is
@@ -187,7 +187,7 @@ good enough for the pitch.
   - Close-up observations are not merged.
   - Distance = best frame distance (data-model.md `Defect.distance_note`).
   - IDs are `D-001…` by distance.
-- [ ] T014 [US3] Implement `pipe_analysis/coverage.py` and `pipe_analysis/summary.py`.
+- [X] T014 [US3] Implement `pipe_analysis/coverage.py` and `pipe_analysis/summary.py`.
   - **Coverage**:
     - each usable frame covers `[d, d + frame_coverage_m]`;
     - the pipe runs from 0 m to the last frame (or `pipe_length_m`);
@@ -199,7 +199,7 @@ good enough for the pitch.
     - `escalate` if the unverified share is > 20%;
     - the reason names the driving defect and the unverified share
       (data-model.md `PipeSummary.status`).
-- [ ] T015 [US4] Implement `pipe_analysis/compare.py` and the growth bump in
+- [X] T015 [US4] Implement `pipe_analysis/compare.py` and the growth bump in
   `pipe_analysis/rules.py`.
   - **Matching**: match current defects to the previous `defects.json` with the same rule as
     merging.
@@ -213,7 +213,7 @@ good enough for the pitch.
     - close-ups get the text "not compared (close-up)";
     - longitudinal cracks are not bumped by growth.
   - Comparison runs **before** rating.
-- [ ] T016 [US3] Implement `render_unrolled()` in `pipe_analysis/render.py` (matplotlib).
+- [X] T016 [US3] Implement `render_unrolled()` in `pipe_analysis/render.py` (matplotlib).
   - **Axes**: x = metres, y = clock 12 → 12.
   - **Defects**:
     - each defect is a thick coloured bar from `clock_from` to `clock_to` at its distance;
@@ -223,12 +223,12 @@ good enough for the pitch.
   - **Unverified stretches**: grey hatched.
   - **Labels**: a legend, and a title with the pipe id and status + a short reason.
   - Output: `unrolled.png`.
-- [ ] T017 [P] [US1] Implement `render_annotated()` in `pipe_analysis/render.py` for each
+- [X] T017 [P] [US1] Implement `render_annotated()` in `pipe_analysis/render.py` for each
   defect's best frame.
   - Draw the mask outline in the status colour and a cross at the pipe centre.
   - Add a label `D-00x STATUS 3h 100°` and the short reason at the bottom.
   - Output: `annotated/<frame>.png`.
-- [ ] T018 [US1] Write minimal tests.
+- [X] T018 [US1] Write minimal tests.
   - `tests/test_geometry.py`:
     - an arc 2→4 h gives clock 3 ± 0.5 and span 60 ± 15;
     - wrap-around across 12;

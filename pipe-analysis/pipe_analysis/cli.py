@@ -20,7 +20,8 @@ def run_analyze(coco, images, run=None, previous=None, config_path=None, out=Non
     result = pipeline.analyze(coco, images, run, previous, cfg)
     out = Path(out) if out else Path("out") / f"{_safe(result.pipe_id)}_{_safe(result.run_label)}"
     out.mkdir(parents=True, exist_ok=True)
-    artifacts = {"summary_txt": "summary.txt", "unrolled_png": None}
+    artifacts = {"summary_txt": "summary.txt", "unrolled_png": None, "annotated_dir": "annotated"}
+    render.render_annotated(result, out / "annotated")
     render.write_summary_txt(result, out / "summary.txt")
     if result.mode == Mode.RUN:
         render.render_unrolled(result, out / "unrolled.png")

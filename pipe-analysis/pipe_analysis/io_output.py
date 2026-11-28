@@ -70,7 +70,9 @@ def build(result, artifacts: dict | None = None) -> dict:
             "center_xy": f.center_xy, "center_note": f.center_note,
         } for f in result.frames],
         "artifacts": artifacts or {},
-        "limitations": LIMITATIONS,
+        "limitations": LIMITATIONS + ([] if result.cfg["rules"]["use_width_rules"] else
+                                      ["Width rules disabled (use_width_rules = false): masks are too coarse "
+                                       "to measure crack width; status uses span, orientation, branching only."]),
         "warnings": result.warnings,
         "config_used": result.cfg,
     }

@@ -165,6 +165,8 @@ Each entry: Decision / Rationale / Alternatives considered. All numeric values b
   - **Defect distance** = distance of the best frame, labelled `distance_note: "camera position
     at best frame"`. The crack is really slightly ahead of the camera; this is listed as a
     limitation.
+  - **Close-up observations in run mode are never merged.** Each becomes its own defect with
+    the frame's distance and null clock fields, because there is no clock to match on.
   - Observations from low-quality frames are attached to the nearest matching defect but never
     used as the best frame.
   - IDs: `D-001`, `D-002`, … in order of distance.
@@ -185,6 +187,7 @@ Each entry: Decision / Rationale / Alternatives considered. All numeric values b
 | `escalate_unknown_class` | all | class ≠ crack | escalate |
 | `escalate_center` | tunnel | pipe center not found | escalate |
 | `escalate_quality` | all | no usable observation (low-quality / unknown only) | escalate |
+| `escalate_contradictory` | merged | observations differ by > 2 h on clock or > 2× on span | escalate |
 | `span_monitor` | tunnel | span ≥ 30° | monitor |
 | `span_repair` | tunnel | span ≥ 90° | plan_repair |
 | `span_urgent` | tunnel | span ≥ 180° | urgent |

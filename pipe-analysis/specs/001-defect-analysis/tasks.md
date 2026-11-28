@@ -44,8 +44,14 @@ extends the `demo` command, so a working end-to-end result exists after every ph
   `[geometry]`, `[merge]`, `[coverage]`, `[rules]`, `[compare]` and `[render]`, using every value
   from research R5–R14 (e.g. `rules.span_monitor_deg = 30`,
   `coverage.unverified_escalate_share = 0.20`), plus `geometry.min_mask_px = 20` (ignore
-  smaller masks). Each line carries a `# ASSUMPTION: …` comment
-  (Constitution III)
+  smaller masks). Must also include as explicit keys (no numbers hard-coded in code):
+  - `pipe_center.blur_kernel_frac = 0.1`, `pipe_center.dark_percentile = 5`,
+    `pipe_center.center_region_frac = 0.6`, `pipe_center.blob_area_min_frac = 0.002`,
+    `pipe_center.blob_area_max_frac = 0.15`, `pipe_center.ring_contrast = 25`;
+  - `rules.contradict_clock_h = 2.0`, `rules.contradict_span_ratio = 2.0` (research R12,
+    `escalate_contradictory`);
+  - `merge.distance_backwards_tol_m = 0.3` (research R11).
+  Each line carries a `# ASSUMPTION: …` comment (Constitution III)
 
 ---
 
@@ -136,6 +142,7 @@ Outputs: `defects.json` (mode `still_images`), annotated images and `summary.txt
   - the OK reason contains "acceptable" (data-model.md `Defect.status` = `ok`, FR-013a);
   - a crack with only low-quality observations is never `ok` and becomes `escalate`;
   - a class ≠ crack becomes `escalate` with "unknown defect class";
+  - observations disagreeing by > 2 h on clock become `escalate` with "measurements disagree";
   - a close-up reason ends with "position on pipe unknown (close-up view)".
 - [ ] T015 [P] [US1] Contract test in `tests/contract/test_defects_schema.py`:
   - a small built-in validator checks `defects.json` against `contracts/defects.schema.json`:
@@ -152,7 +159,8 @@ Outputs: `defects.json` (mode `still_images`), annotated images and `summary.txt
     - data-model.md `Frame.image_path` is null if the image is not found;
     - data-model.md `Observation.model_score` is null if the score is missing;
     - multi-part annotations are split via `masks.split_components`;
-  - mode `still_images` when `run` is None (data-model.md `Mode`).
+  - mode `still_images` when `run` is None (data-model.md `Mode`);
+  - a COCO file with zero images stops with "no frames in input" (exit 2).
 - [ ] T017 [P] [US1] Implement `pipe_analysis/quality.py`: `assess_quality(image, cfg)` returns
   (data-model.md `Frame.quality`, `Frame.quality_reason`): dark mean and Laplacian variance on
   the image resized to 640 px wide, and `unknown` when the image is None (research R5).
@@ -186,7 +194,9 @@ Outputs: `defects.json` (mode `still_images`), annotated images and `summary.txt
     `growth_bump` (added in US4), takes the max level, and builds the one-line reason
     `"<LEVEL>: <rule text>[; <rule text>] (+N more)"`;
   - OK path per FR-013a;
-  - escalate overrides;
+  - escalate overrides, including `escalate_contradictory` (research R12): observations of one
+    defect disagree on clock by > `rules.contradict_clock_h` or on span by a factor
+    > `rules.contradict_span_ratio`; reason "measurements disagree between frames";
   - close-up suffix.
 - [ ] T021 [US1] Implement still-image defect creation in `pipe_analysis/pipeline.py`:
   - `analyze(coco_path, images_dir, cfg, run_path=None, previous_path=None) -> Result`;
@@ -260,14 +270,22 @@ crack is exactly one defect, distance ± 0.5 m, clock ± 1 h (quickstart V4, SC-
     - data-model.md `Run.pipe_length_m` (> 0);
     - data-model.md `Run.frames` (≥ 1, unique `file_name`);
     - data-model.md `Frame.distance_m` (≥ 0 or null);
+    - data-model.md `Frame.distance_source` (enum from `contracts/run.schema.json`, or null);
   - support the COCO-embedded fallback from `contracts/input-coco-profile.md`;
-  - join by `file_name` and interpolate missing distances by `timestamp_s`.
+  - join by `file_name` and interpolate missing distances by `timestamp_s`;
+  - edge case "distance goes backwards / jumps": when ordered by timestamp, a drop larger than
+    `merge.distance_backwards_tol_m` adds a warning to `limitations` naming the frames; frames
+    are still ordered by distance for location (spec Edge Cases).
 - [ ] T030 [US2] Implement `pipe_analysis/merge.py`: `merge_observations(observations, frames, cfg)`
   returns `Defect[]`. Per research R11:
   - distance-ordered greedy matching using `merge.merge_distance_m` and
     `merge.merge_min_overlap_deg`;
   - best frame = the largest-area usable observation;
-  - data-model.md `Defect.distance_m` = best-frame distance, with the fixed `distance_note`;
+  - data-model.md `Defect.distance_m` = best-frame distance, with data-model.md
+    `Defect.distance_note` = `"camera position at best frame (crack is slightly ahead)"`
+    (or `"interpolated"` when the best frame's distance was interpolated);
+  - close-up observations in run mode are **never merged**: each becomes its own defect with
+    the frame's distance and clock fields null (research R11, U2);
   - `seen_from_m` / `seen_to_m`;
   - data-model.md `Defect.model_score` = max over observations;
   - longitudinal `length_mm` from the seen range when the orientation is longitudinal
@@ -322,7 +340,8 @@ pipe `escalate`) and run A (pipe `plan_repair`). `unrolled.png` exists and shows
 - [ ] T038 [US3] Implement `pipe_analysis/coverage.py`:
   `compute_coverage(frames, run, cfg) -> (extent, verified_m, unverified_m, share, stretches)`
   per research R13. Each frame covers `coverage.frame_coverage_m`; the dominant cause comes from
-  frame qualities, with `no_frames` / `no_distance` when applicable.
+  frame qualities, with `no_frames` / `no_distance` when applicable. Values per data-model.md
+  `UnverifiedStretch.cause` (enum) and data-model.md `PipeSummary.unverified_share` (0–1).
 - [ ] T039 [US3] Implement `pipe_analysis/summary.py`: `build_summary(defects, coverage, frames,
   cfg, change_counts=None) -> PipeSummary`.
   - Status rule as in data-model.md `PipeSummary.status`.
@@ -383,7 +402,10 @@ all labels and growth ± 5 pp (quickstart V9, SC-003).
   - `load_previous(path)` checks the `schema_version` major and `pipe_id` (exit code 3 path);
   - `compare(current, previous, stretches, cfg)` returns (per-defect data-model.md
     `Defect.change`, `previous_only[]`, `change_counts`), per research R14, reusing the
-    merge-style match: distance tolerance plus circular clock overlap, greedy nearest-first.
+    merge-style match: distance tolerance plus circular clock overlap, greedy nearest-first;
+  - fields per data-model.md `Change.label` (ChangeLabel enum), data-model.md `Change.measure`
+    (`length_mm` → `span_deg` → `length_px` fallback) and data-model.md `Change.growth_pct`
+    (1 decimal).
 - [ ] T047 [US4] Add the `growth_bump` rule to `pipe_analysis/rules.py`: +1 ladder level when
   `change.growth_pct ≥ rules.growth_bump_pct`, capped at `urgent`, and appended to
   `fired_rules` and the reason.
@@ -434,7 +456,8 @@ data/real/images` exits 0 and the output passes the contract test (quickstart §
     error.
 - [ ] T053 [US5] Copy the model team's sample output to `data/real/` (`coco.json`, `images/`).
   Run `analyze` in still-image mode, review the annotated images, and record the findings
-  (center detection hits/misses, view types) in `data/real/NOTES.md`.
+  (center detection hits/misses, view types) in `data/real/NOTES.md`. This covers SC-007 for
+  still images only; run mode on real data follows once a real `run.json` (distances) exists.
 - [ ] T054 [US5] Tune `config/thresholds.toml` (`pipe_center.*`, `quality.*` only) against the
   `data/real/NOTES.md` findings, keep the `# ASSUMPTION` comments updated, and re-run
   `pytest` so the fake scenarios still pass.

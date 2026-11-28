@@ -210,9 +210,10 @@ flags frames/stretches it could not assess instead of failing.
 
 #### Input
 
-- **FR-001**: System MUST accept one inspection run as a JSON document containing: pipe id, pipe
-  diameter (optional), and a list of frames, each with frame id, timestamp, distance in meters
-  (optional per frame) with its source (odometry / on-screen counter), and a list of masks.
+- **FR-001**: System MUST accept one inspection run as the model's COCO file (frames + crack
+  masks) plus an optional run metadata file with pipe id, pipe diameter (optional), and per frame:
+  file name, timestamp, distance in meters (optional) with its source (camera tracking, manual
+  reading, counter OCR, synthetic).
 - **FR-002**: System MUST accept the segmentation output in COCO annotation format (the model
   team's native export): one annotation per detected crack region with polygon (or RLE)
   segmentation, category, and a raw model score, linked to an image by image id / file name.
@@ -222,8 +223,8 @@ flags frames/stretches it could not assess instead of failing.
   regions before analysis.
 - **FR-002a**: The only defect class in scope is "crack". Any other class MUST be reported with
   status "escalate to specialist" and reason "unknown defect class".
-- **FR-002b**: Detections below the model's own confidence cut-off (currently 0.5, set by the
-  model team) are assumed to be already removed; the system MUST NOT re-interpret the score as a
+- **FR-002b**: Detections below the model's own confidence cut-off (set by the model team;
+  0.3–0.5 at the time of writing) are assumed to be already removed; the system MUST NOT re-interpret the score as a
   probability.
 - **FR-003**: System MUST validate the input against the published input contract and stop with a
   message naming each missing or invalid field.
@@ -233,8 +234,10 @@ flags frames/stretches it could not assess instead of failing.
 #### Frame quality and coverage
 
 - **FR-005**: System MUST mark each frame as usable or low-quality, with a reason (e.g. too dark,
-  blurred, pipe center not found, distance missing), measured from the frame image referenced by
+  blurred), measured from the frame image referenced by
   the run. If a frame image is missing, its quality MUST be reported as "unknown", not "usable".
+  A missing pipe center or distance is reported separately (center note / unverified stretch
+  cause), not as image quality.
 - **FR-006**: System MUST compute which stretches of the pipe (in meters) are covered by usable
   frames and report all other stretches as "unverified" with start, end and cause.
 
@@ -283,16 +286,17 @@ flags frames/stretches it could not assess instead of failing.
 - **FR-015**: All thresholds used by the rules MUST be defined in one configuration file and each
   MUST be marked as the team's own assumption unless it cites a real standard.
 - **FR-016**: System MUST assign "escalate to specialist" whenever the defect cannot be assessed
-  reliably (unknown class, uncertain pipe center, only low-quality observations, contradictory
-  measurements).
+  reliably (unknown class, uncertain pipe center, only low-quality observations, or
+  contradictory measurements — observations of the same defect differing by more than a
+  configured clock distance or span ratio).
 - **FR-017**: Growth since the previous inspection beyond a configured threshold MUST raise the
   status by at least one level, and the reason MUST say so.
 
 #### Comparison with previous run
 
 - **FR-018**: System MUST match current defects to previous defects of the same pipe by location
-  (distance tolerance and clock overlap) and label each as: new, grown by X%, unchanged, not
-  found, or not verified this run.
+  (distance tolerance and clock overlap) and label each as: new, grown by X%, unchanged, shrunk
+  (likely a measurement difference), not found, or not verified this run.
 - **FR-019**: Growth MUST be computed on length in mm when available, otherwise on angular span,
   and the reason MUST state which measure was used.
 
@@ -300,7 +304,9 @@ flags frames/stretches it could not assess instead of failing.
 
 - **FR-020**: System MUST produce a pipe summary: pipe id, overall status (= worst defect status,
   or "escalate to specialist" if more than 20% of the pipe length is unverified — configurable,
-  labelled as our assumption), reason, defect counts per status,
+  labelled as our assumption; an escalated defect makes the pipe "escalate to specialist" unless
+  another defect is "urgent", in which case the pipe is "urgent" and the reason mentions the
+  escalation), reason, defect counts per status,
   verified vs unverified length, list of unverified stretches, and change counts vs previous run.
 - **FR-021**: System MUST produce an unrolled pipe-wall image: horizontal axis = meters along the
   pipe, vertical axis = clock position; defects drawn at their location and colored by status;

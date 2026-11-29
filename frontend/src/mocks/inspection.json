@@ -1,0 +1,335 @@
+{
+  "inspection": {
+    "schemaVersion": 2,
+    "id": "demo",
+    "createdAt": "2026-11-28T19:40:21Z",
+    "originalVideoUrl": "/mock/original.mp4",
+    "processedVideoUrl": "/mock/processed.mp4",
+    "durationSec": 8.967,
+    "fps": 30.0,
+    "speedMps": 0.25,
+    "route": {
+      "units": "m",
+      "points": [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          2.242,
+          0.0
+        ]
+      ]
+    },
+    "routeLengthM": 2.242,
+    "warnings": [],
+    "source": "imported",
+    "model": "imported"
+  },
+  "pipe": {
+    "status": "urgent",
+    "reason": "URGENT: D-006 circumferential crack spanning 216\u00b0 \u2265 180\u00b0 (+1 more) at 2.2 m; also 1 defect(s) need human review, more than 20% of pipe unverified; 0.9 m (40%) of pipe unverified (pipe center not found, 1.1\u20132.0 m)",
+    "verifiedLengthM": 1.342,
+    "unverifiedLengthM": 0.9,
+    "unverifiedShare": 0.4014,
+    "unverifiedStretches": [
+      {
+        "fromM": 1.1,
+        "toM": 2.0,
+        "lengthM": 0.9,
+        "cause": "pipe_center_not_found",
+        "causeText": "far end of the pipe not visible"
+      }
+    ],
+    "limitations": [
+      "All thresholds are the team's own assumptions (see config_used), not a certified standard.",
+      "Crack width is approximate (from mask pixels); not converted to mm due to perspective.",
+      "Defect distance is the camera position at the best frame; the crack itself is slightly ahead.",
+      "Clock positions assume image up = pipe top (no camera roll).",
+      "Width and branching rules disabled: masks are too coarse (e.g. hand-drawn polygons) to measure width or branching; status uses position, span and orientation only.",
+      "Distances are estimated from the video time, not measured."
+    ],
+    "engine": "pipe_analysis 0.1.0"
+  },
+  "sections": [
+    {
+      "id": "S1",
+      "fromM": 0.0,
+      "toM": 2.0,
+      "status": "urgent",
+      "reason": "4 cracks; worst: Urgent repair (C1). 1 needs expert review.",
+      "crackIds": [
+        "C1",
+        "C2",
+        "C3",
+        "C4"
+      ]
+    },
+    {
+      "id": "S2",
+      "fromM": 2.0,
+      "toM": 2.242,
+      "status": "urgent",
+      "reason": "4 cracks; worst: Urgent repair (C6).",
+      "crackIds": [
+        "C5",
+        "C6",
+        "C7",
+        "C8"
+      ]
+    }
+  ],
+  "cracks": [
+    {
+      "id": "C1",
+      "defectId": "D-001",
+      "sectionId": "S1",
+      "timeSec": 2.333,
+      "startSec": 2.333,
+      "endSec": 4.8,
+      "distanceM": 0.583,
+      "point": [
+        0.583,
+        0.0
+      ],
+      "lengthCm": 50,
+      "confidence": 0.726,
+      "needsReview": false,
+      "status": "urgent",
+      "reason": "URGENT: pipe wall broken open around the crack",
+      "firedRules": [
+        {
+          "ruleId": "broken_wall",
+          "level": "urgent",
+          "text": "pipe wall broken open around the crack"
+        }
+      ],
+      "clock": null,
+      "clockFrom": null,
+      "clockTo": null,
+      "spanDeg": null,
+      "orientation": null,
+      "positionNote": "not available (pipe center not found: far-end contrast 23 < 25)",
+      "frameUrl": "/mock/frames/C1.jpg",
+      "annotatedFrameUrl": "/mock/frames/C1-outlined.jpg"
+    },
+    {
+      "id": "C2",
+      "defectId": "D-002",
+      "sectionId": "S1",
+      "timeSec": 4.9,
+      "startSec": 4.9,
+      "endSec": 9.2,
+      "distanceM": 1.225,
+      "point": [
+        1.225,
+        0.0
+      ],
+      "lengthCm": 170,
+      "confidence": 0.805,
+      "needsReview": false,
+      "status": "urgent",
+      "reason": "URGENT: pipe wall broken open around the crack",
+      "firedRules": [
+        {
+          "ruleId": "broken_wall",
+          "level": "urgent",
+          "text": "pipe wall broken open around the crack"
+        }
+      ],
+      "clock": null,
+      "clockFrom": null,
+      "clockTo": null,
+      "spanDeg": null,
+      "orientation": null,
+      "positionNote": "not available (pipe center not found: darkest blob not near the image centre)",
+      "frameUrl": "/mock/frames/C2.jpg",
+      "annotatedFrameUrl": "/mock/frames/C2-outlined.jpg"
+    },
+    {
+      "id": "C3",
+      "defectId": "D-003",
+      "sectionId": "S1",
+      "timeSec": 7.1,
+      "startSec": 7.1,
+      "endSec": 9.2,
+      "distanceM": 1.775,
+      "point": [
+        1.775,
+        0.0
+      ],
+      "lengthCm": 170,
+      "confidence": 0.772,
+      "needsReview": true,
+      "status": "escalate",
+      "reason": "ESCALATE: position on pipe unknown (pipe center not found: darkest blob not near the image centre)",
+      "firedRules": [
+        {
+          "ruleId": "escalate_center",
+          "level": "escalate",
+          "text": "position on pipe unknown (pipe center not found: darkest blob not near the image centre)"
+        }
+      ],
+      "clock": null,
+      "clockFrom": null,
+      "clockTo": null,
+      "spanDeg": null,
+      "orientation": null,
+      "positionNote": "not available (pipe center not found: darkest blob not near the image centre)",
+      "frameUrl": "/mock/frames/C3.jpg",
+      "annotatedFrameUrl": "/mock/frames/C3-outlined.jpg"
+    },
+    {
+      "id": "C4",
+      "defectId": "D-004",
+      "sectionId": "S1",
+      "timeSec": 7.8,
+      "startSec": 7.8,
+      "endSec": 9.2,
+      "distanceM": 1.95,
+      "point": [
+        1.95,
+        0.0
+      ],
+      "lengthCm": 30,
+      "confidence": 0.707,
+      "needsReview": false,
+      "status": "ok",
+      "reason": "OK: small crack, span 19.1\u00b0 < 30\u00b0, width not assessed, branching not assessed \u2014 acceptable, no action",
+      "firedRules": [],
+      "clock": 8.5,
+      "clockFrom": 8.0,
+      "clockTo": 9.0,
+      "spanDeg": 19.1,
+      "orientation": "mixed",
+      "positionNote": null,
+      "frameUrl": "/mock/frames/C4.jpg",
+      "annotatedFrameUrl": "/mock/frames/C4-outlined.jpg"
+    },
+    {
+      "id": "C5",
+      "defectId": "D-005",
+      "sectionId": "S2",
+      "timeSec": 8.867,
+      "startSec": 8.867,
+      "endSec": 9.2,
+      "distanceM": 2.217,
+      "point": [
+        2.217,
+        0.0
+      ],
+      "lengthCm": 10,
+      "confidence": 0.727,
+      "needsReview": false,
+      "status": "ok",
+      "reason": "OK: small crack, span 2.2\u00b0 < 30\u00b0, width not assessed, branching not assessed \u2014 acceptable, no action",
+      "firedRules": [],
+      "clock": 2.0,
+      "clockFrom": 2.0,
+      "clockTo": 2.0,
+      "spanDeg": 2.2,
+      "orientation": "mixed",
+      "positionNote": null,
+      "frameUrl": "/mock/frames/C5.jpg",
+      "annotatedFrameUrl": "/mock/frames/C5-outlined.jpg"
+    },
+    {
+      "id": "C6",
+      "defectId": "D-006",
+      "sectionId": "S2",
+      "timeSec": 8.867,
+      "startSec": 8.867,
+      "endSec": 9.2,
+      "distanceM": 2.217,
+      "point": [
+        2.217,
+        0.0
+      ],
+      "lengthCm": 10,
+      "confidence": 0.727,
+      "needsReview": false,
+      "status": "urgent",
+      "reason": "URGENT: circumferential crack spanning 216\u00b0 \u2265 180\u00b0 (+1 more)",
+      "firedRules": [
+        {
+          "ruleId": "span_urgent",
+          "level": "urgent",
+          "text": "circumferential crack spanning 216\u00b0 \u2265 180\u00b0"
+        },
+        {
+          "ruleId": "cluster_repair",
+          "level": "plan_repair",
+          "text": "3 cracks close together \u2265 3"
+        }
+      ],
+      "clock": 0.5,
+      "clockFrom": 9.0,
+      "clockTo": 4.0,
+      "spanDeg": 215.8,
+      "orientation": "circumferential",
+      "positionNote": null,
+      "frameUrl": "/mock/frames/C6.jpg",
+      "annotatedFrameUrl": "/mock/frames/C6-outlined.jpg"
+    },
+    {
+      "id": "C7",
+      "defectId": "D-007",
+      "sectionId": "S2",
+      "timeSec": 8.867,
+      "startSec": 8.867,
+      "endSec": 9.2,
+      "distanceM": 2.217,
+      "point": [
+        2.217,
+        0.0
+      ],
+      "lengthCm": 10,
+      "confidence": 0.727,
+      "needsReview": false,
+      "status": "monitor",
+      "reason": "MONITOR: longitudinal crack (along the pipe axis)",
+      "firedRules": [
+        {
+          "ruleId": "longitudinal",
+          "level": "monitor",
+          "text": "longitudinal crack (along the pipe axis)"
+        }
+      ],
+      "clock": 9.5,
+      "clockFrom": 9.5,
+      "clockTo": 9.5,
+      "spanDeg": 1.0,
+      "orientation": "longitudinal",
+      "positionNote": null,
+      "frameUrl": "/mock/frames/C7.jpg",
+      "annotatedFrameUrl": "/mock/frames/C7-outlined.jpg"
+    },
+    {
+      "id": "C8",
+      "defectId": "D-008",
+      "sectionId": "S2",
+      "timeSec": 8.867,
+      "startSec": 8.867,
+      "endSec": 9.2,
+      "distanceM": 2.217,
+      "point": [
+        2.217,
+        0.0
+      ],
+      "lengthCm": 10,
+      "confidence": 0.727,
+      "needsReview": false,
+      "status": "ok",
+      "reason": "OK: small crack, span 19.1\u00b0 < 30\u00b0, width not assessed, branching not assessed \u2014 acceptable, no action",
+      "firedRules": [],
+      "clock": 8.5,
+      "clockFrom": 8.0,
+      "clockTo": 8.5,
+      "spanDeg": 19.1,
+      "orientation": "mixed",
+      "positionNote": null,
+      "frameUrl": "/mock/frames/C8.jpg",
+      "annotatedFrameUrl": "/mock/frames/C8-outlined.jpg"
+    }
+  ]
+}

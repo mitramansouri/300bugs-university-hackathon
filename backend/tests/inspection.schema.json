@@ -1,0 +1,131 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "PipeScout inspection (v2, engine-rated)",
+  "description": "Canonical inspection.json since feature 009 (supersedes specs/002-processing-pipeline/contracts/inspection.schema.json). Must stay identical in shape to docs/architecture.md section 6 and frontend/src/mocks/inspection.json.",
+  "type": "object",
+  "required": ["inspection", "pipe", "sections", "cracks"],
+  "$defs": {
+    "status": { "enum": ["ok", "monitor", "plan_repair", "urgent", "escalate"] },
+    "clock": { "type": ["number", "null"], "minimum": 0, "maximum": 12 }
+  },
+  "properties": {
+    "inspection": {
+      "type": "object",
+      "required": ["schemaVersion", "id", "createdAt", "originalVideoUrl", "processedVideoUrl", "durationSec",
+                   "fps", "speedMps", "route", "routeLengthM", "warnings", "source", "model"],
+      "properties": {
+        "schemaVersion": { "const": 2 },
+        "id": { "type": "string" },
+        "createdAt": { "type": "string" },
+        "originalVideoUrl": { "type": "string" },
+        "processedVideoUrl": { "type": "string" },
+        "durationSec": { "type": "number", "exclusiveMinimum": 0 },
+        "fps": { "type": "number", "exclusiveMinimum": 0 },
+        "speedMps": { "type": "number", "exclusiveMinimum": 0 },
+        "route": {
+          "type": "object",
+          "required": ["units", "points"],
+          "properties": {
+            "units": { "const": "m" },
+            "points": {
+              "type": "array", "minItems": 2,
+              "items": { "type": "array", "items": { "type": "number" }, "minItems": 2, "maxItems": 2 }
+            }
+          }
+        },
+        "routeLengthM": { "type": "number", "minimum": 0 },
+        "warnings": { "type": "array", "items": { "type": "string" } },
+        "source": { "enum": ["processed", "imported"] },
+        "model": { "type": "string" }
+      }
+    },
+    "pipe": {
+      "type": "object",
+      "required": ["status", "reason", "verifiedLengthM", "unverifiedLengthM", "unverifiedShare",
+                   "unverifiedStretches", "limitations", "engine"],
+      "properties": {
+        "status": { "$ref": "#/$defs/status" },
+        "reason": { "type": "string", "minLength": 1 },
+        "verifiedLengthM": { "type": ["number", "null"] },
+        "unverifiedLengthM": { "type": ["number", "null"] },
+        "unverifiedShare": { "type": ["number", "null"], "minimum": 0, "maximum": 1 },
+        "unverifiedStretches": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["fromM", "toM", "lengthM", "cause", "causeText"],
+            "properties": {
+              "fromM": { "type": "number", "minimum": 0 },
+              "toM": { "type": "number", "minimum": 0 },
+              "lengthM": { "type": "number", "minimum": 0 },
+              "cause": { "enum": ["too_dark", "blurred", "pipe_center_not_found", "quality_unknown", "no_frames", "no_distance"] },
+              "causeText": { "type": "string" }
+            }
+          }
+        },
+        "limitations": { "type": "array", "items": { "type": "string" } },
+        "engine": { "type": "string" }
+      }
+    },
+    "sections": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "fromM", "toM", "status", "reason", "crackIds"],
+        "properties": {
+          "id": { "type": "string" },
+          "fromM": { "type": "number" },
+          "toM": { "type": "number" },
+          "status": { "$ref": "#/$defs/status" },
+          "reason": { "type": "string" },
+          "crackIds": { "type": "array", "items": { "type": "string" } }
+        }
+      }
+    },
+    "cracks": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "defectId", "sectionId", "timeSec", "startSec", "endSec", "distanceM", "point",
+                     "lengthCm", "confidence", "needsReview", "status", "reason", "firedRules", "clock",
+                     "clockFrom", "clockTo", "spanDeg", "orientation", "positionNote", "frameUrl",
+                     "annotatedFrameUrl"],
+        "properties": {
+          "id": { "type": "string" },
+          "defectId": { "type": "string" },
+          "sectionId": { "type": "string" },
+          "timeSec": { "type": "number", "minimum": 0 },
+          "startSec": { "type": "number", "minimum": 0 },
+          "endSec": { "type": "number", "minimum": 0 },
+          "distanceM": { "type": "number", "minimum": 0 },
+          "point": { "type": "array", "items": { "type": "number" }, "minItems": 2, "maxItems": 2 },
+          "lengthCm": { "type": "number", "minimum": 0 },
+          "confidence": { "type": "number", "minimum": 0, "maximum": 1 },
+          "needsReview": { "type": "boolean" },
+          "status": { "$ref": "#/$defs/status" },
+          "reason": { "type": "string", "minLength": 1 },
+          "firedRules": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": ["ruleId", "level", "text"],
+              "properties": {
+                "ruleId": { "type": "string" },
+                "level": { "$ref": "#/$defs/status" },
+                "text": { "type": "string" }
+              }
+            }
+          },
+          "clock": { "$ref": "#/$defs/clock" },
+          "clockFrom": { "$ref": "#/$defs/clock" },
+          "clockTo": { "$ref": "#/$defs/clock" },
+          "spanDeg": { "type": ["number", "null"], "minimum": 0, "maximum": 360 },
+          "orientation": { "enum": ["circumferential", "longitudinal", "mixed", null] },
+          "positionNote": { "type": ["string", "null"] },
+          "frameUrl": { "type": "string" },
+          "annotatedFrameUrl": { "type": "string" }
+        }
+      }
+    }
+  }
+}

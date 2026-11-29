@@ -1,0 +1,6 @@
+# Runtime dependencies (Constitution V: Python 3.11 + numpy, opencv, matplotlib)
+numpy>=1.26,<3
+opencv-python>=4.9,<5
+matplotlib>=3.8,<4
+# 002-ai-expert (plan.md Complexity Tracking): official Claude SDK; brings pydantic, used to validate AI output
+anthropic>=2.14,<3

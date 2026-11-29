@@ -1,0 +1,25 @@
+# Claude Code: share skills, keep personal settings local
+/.claude/settings.local.json
+
+# Spec Kit: downloaded extension catalog cache
+/.specify/extensions/.cache/
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+
+# Generated outputs (recreated by `python -m pipe_analysis demo` / `fake`)
+/out/
+/data/fake/
+
+# macOS
+.DS_Store
+
+# Roboflow dataset downloads (CC BY 4.0, not ours to commit)
+/Annotation.v1i.coco/
+/Annotation.v1i.coco.zip
+
+# Secrets (API keys)
+.env

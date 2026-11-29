@@ -1,0 +1,27 @@
+# runtime data and secrets
+data/
+backend/.env
+.env
+backend/model_slot/weights/*
+!backend/model_slot/weights/.gitkeep
+
+# local agent settings may hold private data
+.claude/settings.local.json
+
+# python
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# node
+node_modules/
+frontend/dist/
+
+# editors / OS
+.DS_Store
+Thumbs.db
+
+# demo footage and generated scores (shared separately)
+samples/*.mp4
+samples/demo_scores.csv

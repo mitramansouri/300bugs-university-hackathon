@@ -205,6 +205,33 @@ def test_whole_inspection_context():
     assert "NOT VERIFIED" in text and "assumptions" in text and "demo rules" not in text
 
 
+C7 = {**DATA["cracks"][0], "id": "C7", "distanceM": 4.6, "clock": 9.0, "clockFrom": 8.0, "clockTo": 10.0,
+      "spanDeg": 40.0, "orientation": "longitudinal", "status": "monitor", "reason": "MONITOR: short crack"}
+TWO = {**DATA, "cracks": [*DATA["cracks"], C7]}
+
+
+def test_whole_inspection_context_has_every_crack():
+    """'How is crack C7 located?' in the general chat must be answerable from the context."""
+    text, _ = chat.crack_context(TWO, None)
+    c7 = text[text.index("Crack C7:"):]
+    assert "4.6 m" in c7 and "9 o'clock" in c7 and "along the pipe" in c7 and "MONITOR: short crack" in c7
+    assert text.index("Crack C1:") < text.index("Crack C7:")  # in order along the pipe
+
+
+def test_selected_crack_context_lists_the_other_cracks():
+    text, _ = chat.crack_context(TWO, "C1")
+    assert text.startswith("The user has selected crack C1")
+    assert "Other cracks in this inspection" in text and "Crack C7:" in text and "Crack C1:" not in text
+
+
+def test_offline_fallback_answers_about_the_named_crack(monkeypatch):
+    monkeypatch.setattr(config, "ANTHROPIC_API_KEY", "")
+    reply, fallback = chat.ask(TWO, None, [{"role": "user", "content": "How is crack c7 located?"}])
+    assert fallback and "crack C7" in reply and "4.6 m" in reply and "9 o'clock" in reply
+    reply, _ = chat.ask(TWO, None, [{"role": "user", "content": "Where is C99?"}])
+    assert "2 crack(s)" in reply  # unknown id: falls back to the whole-pipe summary
+
+
 def test_fallback_lists_engine_facts(monkeypatch):
     """FR-012: the offline reply carries the same engine facts."""
     monkeypatch.setattr(config, "ANTHROPIC_API_KEY", "")

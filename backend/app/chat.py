@@ -4,6 +4,7 @@ from __future__ import annotations
 import base64
 import json
 import logging
+import re
 from pathlib import Path
 
 import anthropic
@@ -24,6 +25,10 @@ How to answer:
 If you use a technical term, explain it in the same sentence.
 - Base what you say on the inspection data you are given. Never claim more certainty than the \
 data supports; lengths, clock positions and spreads are rough estimates and detections can be wrong.
+- When the user asks about a crack by its id (for example "where is crack C7?"), answer from that \
+crack's entry in the data: its distance from the start of the pipe, its clock position on the pipe \
+wall, its direction and spread, its pipe stretch, and its status. If no crack has that id, say so \
+and list the ids that do exist.
 - Each crack has a status from the rating engine (OK, keep an eye on it, plan a repair, urgent \
 repair, needs expert review) with a reason; explain it in plain words and say the thresholds are \
 the team's assumptions, not engineering standards. Stretches marked "not verified" were not \
@@ -128,6 +133,46 @@ def _pipe_lines(data: dict) -> list[str]:
     return lines
 
 
+def _review_words(c: dict) -> str:
+    if not c["needsReview"]:
+        return "no"
+    return ("YES - the app could not rate this crack" if c["status"] == "escalate"
+            else "YES - the detector is unsure this is a real crack")
+
+
+def _direction_words(c: dict) -> str:
+    span = f"about {c['spanDeg']:.0f} degrees of the pipe's circle" if c.get("spanDeg") is not None else "unknown"
+    orientation = {"circumferential": "around the pipe", "longitudinal": "along the pipe",
+                   "mixed": "partly around, partly along the pipe"}.get(c.get("orientation") or "", "unknown")
+    return f"{orientation}; spread: {span}"
+
+
+def _crack_lines(c: dict, sections: dict) -> list[str]:
+    """Everything the app knows about one crack, as bullet lines."""
+    sec = sections.get(c["sectionId"], {})
+    return [
+        f"- Status: {STATUS_WORDS[c['status']]} ({c['status']}). Engine reason: {c['reason']}",
+        f"- Distance from the start of the pipe: {c['distanceM']:.1f} m",
+        f"- Position on the pipe wall: {_clock_words(c)}",
+        f"- Direction: {_direction_words(c)}",
+        f"- Seen over about {c['lengthCm']:.0f} cm of pipe (rough estimate from how long it stays in view)",
+        f"- Detection confidence: {c['confidence'] * 100:.0f}%",
+        f"- Needs expert review: {_review_words(c)}",
+        f"- Pipe stretch {sec.get('id', '?')} ({sec.get('fromM', 0):g}-{sec.get('toM', 0):g} m): {sec.get('reason', '')}",
+    ]
+
+
+def _all_cracks_lines(data: dict, sections: dict, skip: str | None = None) -> list[str]:
+    """One block per crack, so the assistant can answer questions that name a crack (for example "where is C7?")."""
+    lines: list[str] = []
+    for c in sorted(data["cracks"], key=lambda c: c["distanceM"]):
+        if c["id"] == skip:
+            continue
+        lines.append(f"Crack {c['id']}:")
+        lines.extend(f"  {line}" for line in _crack_lines(c, sections))
+    return lines
+
+
 def crack_context(data: dict, crack_id: str | None) -> tuple[str, Path | None]:
     """Facts the assistant may use (feature 009 FR-012): engine status, reason, position and the pipe verdict."""
     insp = data["inspection"]
@@ -141,30 +186,22 @@ def crack_context(data: dict, crack_id: str | None) -> tuple[str, Path | None]:
         ]
         for s in data["sections"]:
             lines.append(f"- {s['id']} ({s['fromM']:g}-{s['toM']:g} m): {STATUS_WORDS[s['status']]}. {s['reason']}")
+        if data["cracks"]:
+            lines.append("All cracks, in order along the pipe:")
+            lines.extend(_all_cracks_lines(data, sections))
         return "\n".join(lines) + warn, None
 
     crack = next(c for c in data["cracks"] if c["id"] == crack_id)
-    sec = sections.get(crack["sectionId"], {})
-    review = "no"
-    if crack["needsReview"]:
-        review = ("YES - the app could not rate this crack" if crack["status"] == "escalate"
-                  else "YES - the detector is unsure this is a real crack")
-    span = f"about {crack['spanDeg']:.0f} degrees of the pipe's circle" if crack.get("spanDeg") is not None else "unknown"
-    orientation = {"circumferential": "around the pipe", "longitudinal": "along the pipe",
-                   "mixed": "partly around, partly along the pipe"}.get(crack.get("orientation") or "", "unknown")
-    text = (
+    text = "\n".join([
         f"The user has selected crack {crack['id']} (the image shows the video frame with the crack outlined in its "
-        f"status colour by the rating engine).\n"
-        f"- Status: {STATUS_WORDS[crack['status']]} ({crack['status']}). Engine reason: {crack['reason']}\n"
-        f"- Distance from the start of the pipe: {crack['distanceM']:.1f} m\n"
-        f"- Position on the pipe wall: {_clock_words(crack)}\n"
-        f"- Direction: {orientation}; spread: {span}\n"
-        f"- Seen over about {crack['lengthCm']:.0f} cm of pipe (rough estimate from how long it stays in view)\n"
-        f"- Detection confidence: {crack['confidence'] * 100:.0f}%\n"
-        f"- Needs expert review: {review}\n"
-        f"- Pipe stretch {sec.get('id', '?')} ({sec.get('fromM', 0):g}-{sec.get('toM', 0):g} m): {sec.get('reason', '')}\n"
-        + "\n".join(_pipe_lines(data)) + warn
-    )
+        f"status colour by the rating engine).",
+        *_crack_lines(crack, sections),
+        *_pipe_lines(data),
+    ]) + warn
+    others = _all_cracks_lines(data, sections, skip=crack["id"])
+    if others:
+        text += ("\n\nOther cracks in this inspection (no image; use these only when the user asks about them "
+                 "by id or compares cracks):\n" + "\n".join(others))
     frames = config.DATA_DIR / insp["id"] / "frames"
     for name in (f"{crack['id']}-outlined.jpg", f"{crack['id']}.jpg"):
         if (frames / name).exists():
@@ -197,10 +234,24 @@ def fallback_reply(data: dict, crack_id: str | None, why: str) -> str:
     )
 
 
+_CRACK_ID = re.compile(r"\b(C\d+)\b", re.IGNORECASE)
+
+
+def mentioned_crack(data: dict, text: str) -> str | None:
+    """The first existing crack id named in the text ("c7", "C7" ...), or None."""
+    ids = {c["id"].upper(): c["id"] for c in data["cracks"]}
+    for m in _CRACK_ID.finditer(text):
+        if m.group(1).upper() in ids:
+            return ids[m.group(1).upper()]
+    return None
+
+
 def ask(data: dict, crack_id: str | None, thread: list[dict]) -> tuple[str, bool]:
     """Returns (reply, is_fallback)."""
     if not config.ANTHROPIC_API_KEY:
-        return fallback_reply(data, crack_id, "The assistant is not set up on this computer (no API key)."), True
+        # Offline: answer about the crack the question names, if any, else the selected one.
+        about = mentioned_crack(data, thread[-1]["content"]) or crack_id
+        return fallback_reply(data, about, "The assistant is not set up on this computer (no API key)."), True
 
     context, frame = crack_context(data, crack_id)
     first: list[dict] = []
